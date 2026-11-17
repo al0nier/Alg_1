@@ -18,7 +18,7 @@ void Logger::Update(float deltaTime, float lifetime) {
 void Logger::Draw() {
     const int x = GetScreenWidth() - 460;
     DrawRectangle(x, 12, 448, 36 + static_cast<int>(entries.size()) * 21, { 15, 22, 32, 210 });
-    DrawText("EVENT LOG", x + 12, 22, 18, SKYBLUE);
+    DrawText("Event Log", x + 12, 22, 18, SKYBLUE);
     int y = 49;
     for (const LogEntry& entry : entries) {
         DrawText(entry.text.c_str(), x + 12, y, 16, RAYWHITE);

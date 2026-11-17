@@ -344,7 +344,6 @@
     <ClCompile Include="src\timer.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="README.md" />
     <None Include="config.txt" />
     <None Include="src\icon.ico" />
   </ItemGroup>

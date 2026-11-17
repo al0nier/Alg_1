@@ -24,7 +24,6 @@ ScopeMarker::~ScopeMarker() {
 }
 
 void ScopeMarker::BeginFrame() {
-    // Показуємо попередній кадр: його Frame та EndDrawing вже завершені.
     previousMarkers = markers;
     markers.clear();
     depth = 0;
@@ -32,7 +31,7 @@ void ScopeMarker::BeginFrame() {
 
 void ScopeMarker::DrawMarkers() {
     DrawRectangle(10, 10, 400, 145, { 20, 20, 20, 220 });
-    DrawText("PROFILER (WinAPI, previous frame)", 20, 20, 18, SKYBLUE);
+    DrawText("Profiler", 20, 20, 18, SKYBLUE);
     DrawText("Block", 20, 50, 16, GRAY);
     DrawText("Category", 210, 50, 16, GRAY);
     DrawText("ms", 330, 50, 16, GRAY);

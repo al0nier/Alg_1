@@ -16,7 +16,8 @@ void Console::ReloadConfig(GameSettings& settings) {
 void Console::ExecuteCommand(const std::string& command, GameSettings& settings) {
     std::istringstream stream(command);
     std::string name, value, extra;
-    if (!(stream >> name)) return;
+    if (!(stream >> name))
+        return;
     stream >> value;
 
     if (stream >> extra) {
@@ -51,7 +52,6 @@ void Console::Update(GameSettings& settings) {
         input.clear();
     }
 
-    // Зчитуємо символи навіть при закритій консолі, щоб вони не накопичувалися.
     int character = GetCharPressed();
     while (character > 0) {
         if (open && character >= 32 && character <= 126 &&

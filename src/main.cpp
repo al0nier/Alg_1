@@ -10,10 +10,13 @@
 #include <vector>
 
 int main() {
-    InitWindow(1280, 800, "Lab 1 - Game engine loop");
+    InitWindow(1280, 800, "Lab 1");
     SetTargetFPS(60);
 
     GameSettings settings;
+    if (!ConfigLoader::Load(settings)) {
+        Logger::Log("Failed to load config file. Using default settings.");
+    }
     PlayerCamera camera;
     Target target(0.0f, 0.0f);
     EnemySystem enemies;
@@ -26,8 +29,6 @@ int main() {
             cubes.push_back(StaticCube(x + 0.5f, z + 0.5f, GRAY));
         }
     }
-
-    Logger::Log("Started with default settings");
 
     while (!WindowShouldClose()) {
         ScopeMarker::BeginFrame();

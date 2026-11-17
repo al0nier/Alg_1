@@ -6,7 +6,6 @@ PlayerCamera::PlayerCamera() {
 }
 
 void PlayerCamera::Reset() {
-    // Кут до підлоги 45 градусів; у стартовому вікні видно всю платформу.
     camera.position = { 0.0f, 115.0f, 115.0f };
     camera.target = { 0.0f, 0.0f, 0.0f };
     camera.up = { 0.0f, 1.0f, 0.0f };

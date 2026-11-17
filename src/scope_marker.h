@@ -21,7 +21,6 @@ public:
     ScopeMarker(const std::string& name, const std::string& category);
     ~ScopeMarker();
 
-    // Маркер не копіюємо: кожному конструктору відповідає один деструктор.
     ScopeMarker(const ScopeMarker&) = delete;
     ScopeMarker& operator=(const ScopeMarker&) = delete;
 

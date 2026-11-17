@@ -13,9 +13,9 @@ void Enemy::Update(float deltaTime, Vector3 targetPosition) {
     Vector3 direction = Vector3Subtract(targetPosition, position);
     float distance = Vector3Length(direction);
 
-    if (distance <= AttackDistance) return;
+    if (distance <= AttackDistance) 
+        return;
 
-    // Крок не повинен переносити ворога за межу, на якій він зникає.
     float step = speed * deltaTime;
     float remainingDistance = distance - AttackDistance;
     if (step > remainingDistance) {
@@ -29,7 +29,7 @@ void Enemy::Update(float deltaTime, Vector3 targetPosition) {
 
 bool Enemy::HasReachedTarget(Vector3 targetPosition) const {
     targetPosition.y = position.y;
-    return Vector3Distance(position, targetPosition) <= AttackDistance + 0.0001f;
+    return Vector3Distance(position, targetPosition) <= AttackDistance;
 }
 
 void Enemy::Draw() const {

@@ -1,6 +1,5 @@
 #include "timer.h"
 
-// windows.h підключаємо окремо від raylib, щоб уникнути конфліктів імен.
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>

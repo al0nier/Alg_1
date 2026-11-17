@@ -3,7 +3,6 @@
 #include <cmath>
 
 void EnemySystem::Update(float deltaTime, Vector3 targetPosition, const GameSettings& settings) {
-    // Якщо ліміт зменшили, одразу прибираємо зайвих ворогів.
     while (GetCount() > settings.maxEnemies) {
         enemies.pop_back();
     }
@@ -29,8 +28,7 @@ void EnemySystem::Update(float deltaTime, Vector3 targetPosition, const GameSett
 
         float angle = GetRandomValue(0, 359) * DEG2RAD;
         float random = GetRandomValue(0, 1000) / 1000.0f;
-        float speed = settings.minEnemySpeed +
-            (settings.maxEnemySpeed - settings.minEnemySpeed) * random;
+        float speed = settings.minEnemySpeed + (settings.maxEnemySpeed - settings.minEnemySpeed) * random;
         float x = targetPosition.x + std::cos(angle) * 40.0f;
         float z = targetPosition.z + std::sin(angle) * 40.0f;
 

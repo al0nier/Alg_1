@@ -1,0 +1,723 @@
+﻿
+
+=== config.txt ===
+spawn_interval 1.5
+min_enemy_speed 5.0
+max_enemy_speed 15.0
+max_enemies 30
+log_show_time 5.0
+
+
+=== config_loader.cpp ===
+#include "config_loader.h"
+#include <cmath>
+#include <fstream>
+#include <sstream>
+
+bool ConfigLoader::ReadValue(const std::string& name, const std::string& value, GameSettings& settings) {
+    std::istringstream stream(value);
+
+    if (name == "spawn_interval") 
+        stream >> settings.spawnInterval;
+    else if (name == "min_enemy_speed")
+        stream >> settings.minEnemySpeed;
+    else if (name == "max_enemy_speed")
+        stream >> settings.maxEnemySpeed;
+    else if (name == "max_enemies") 
+        stream >> settings.maxEnemies;
+    else if (name == "log_show_time") 
+        stream >> settings.logShowTime;
+    else return false;
+
+    if (stream.fail()) 
+        return false;
+
+    // РџС–СЃР»СЏ С‡РёСЃР»Р° РЅРµ РїРѕРІРёРЅРЅРѕ Р±СѓС‚Рё С–РЅС€РёС… СЃРёРјРІРѕР»С–РІ: 10abc С– 2.5 РґР»СЏ int вЂ” РїРѕРјРёР»РєРё.
+    std::string extra;
+    if (stream >> extra) 
+        return false;
+    return true;
+}
+
+bool ConfigLoader::IsValid(const GameSettings& settings) {
+    if (!std::isfinite(settings.spawnInterval) || !std::isfinite(settings.minEnemySpeed) ||
+        !std::isfinite(settings.maxEnemySpeed) || !std::isfinite(settings.logShowTime))
+        return false;
+
+    if (settings.spawnInterval <= 0 || settings.minEnemySpeed <= 0 ||
+        settings.maxEnemySpeed <= 0 || settings.maxEnemies <= 0 || settings.logShowTime <= 0)
+        return false;
+
+    if (settings.minEnemySpeed > settings.maxEnemySpeed) return false;
+    return true;
+}
+
+bool ConfigLoader::SetParameter(const std::string& name, const std::string& value, GameSettings& settings) {
+    GameSettings newSettings = settings;
+    if (!ReadValue(name, value, newSettings))
+        return false;
+    if (!IsValid(newSettings)) 
+        return false;
+
+    settings = newSettings;
+    return true;
+}
+
+bool ConfigLoader::Load(GameSettings& settings) {
+    std::ifstream file("config.txt");
+    if (!file.is_open()) 
+        return false;
+
+    const std::string names[] = {
+        "spawn_interval", "min_enemy_speed", "max_enemy_speed", "max_enemies", "log_show_time"
+    };
+    GameSettings newSettings = settings;
+    std::string name, value;
+
+    // РЈ С„Р°Р№Р»С– Рї'СЏС‚СЊ РїР°СЂР°РјРµС‚СЂС–РІ Сѓ РІРёР·РЅР°С‡РµРЅРѕРјСѓ РїРѕСЂСЏРґРєСѓ.
+    for (int i = 0; i < 5; ++i) {
+        if (!(file >> name >> value))
+            return false;
+        if (name != names[i]) 
+            return false;
+        if (!ReadValue(name, value, newSettings))
+            return false;
+    }
+
+    std::string extra;
+    if (file >> extra) 
+        return false;
+    if (file.bad() || !IsValid(newSettings)) 
+        return false;
+
+    // Р—РјС–РЅСЋС”РјРѕ РЅР°Р»Р°С€С‚СѓРІР°РЅРЅСЏ Р»РёС€Рµ РїС–СЃР»СЏ РїРµСЂРµРІС–СЂРєРё РІСЃС–С… Рї'СЏС‚Рё Р·РЅР°С‡РµРЅСЊ.
+    settings = newSettings;
+    return true;
+}
+
+
+=== config_loader.h ===
+#pragma once
+#include <string>
+
+namespace Defaults {
+    const float SpawnInterval = 1.5f;
+    const float MinEnemySpeed = 5.0f;
+    const float MaxEnemySpeed = 15.0f;
+    const int MaxEnemies = 30;
+    const float LogShowTime = 5.0f;
+}
+
+struct GameSettings {
+    float spawnInterval = Defaults::SpawnInterval;
+    float minEnemySpeed = Defaults::MinEnemySpeed;
+    float maxEnemySpeed = Defaults::MaxEnemySpeed;
+    int maxEnemies = Defaults::MaxEnemies;
+    float logShowTime = Defaults::LogShowTime;
+};
+
+class ConfigLoader {
+private:
+    static bool ReadValue(const std::string& name, const std::string& value, GameSettings& settings);
+    static bool IsValid(const GameSettings& settings);
+public:
+    static bool Load(GameSettings& settings);
+    static bool SetParameter(const std::string& name, const std::string& value, GameSettings& settings);
+};
+
+
+=== console.cpp ===
+#include "console.h"
+#include "log.h"
+#include "raylib.h"
+#include <sstream>
+
+void Console::ReloadConfig(GameSettings& settings) {
+    if (ConfigLoader::Load(settings)) {
+        output = "Configuration reloaded";
+    }
+    else {
+        output = "Config not loaded: check file and values";
+    }
+    Logger::Log(output);
+}
+
+void Console::ExecuteCommand(const std::string& command, GameSettings& settings) {
+    std::istringstream stream(command);
+    std::string name, value, extra;
+    if (!(stream >> name))
+        return;
+    stream >> value;
+
+    if (stream >> extra) {
+        output = "Enter one command at a time";
+        return;
+    }
+
+    if (name == "help" && value.empty()) {
+        output = "ReloadConfig - load config.txt\n"
+            "spawn_interval <seconds>\n"
+            "min_enemy_speed <number>\n"
+            "max_enemy_speed <number>\n"
+            "max_enemies <integer>\n"
+            "log_show_time <seconds>\n"
+            "Use positive values. Minimum speed must not exceed maximum.";
+    }
+    else if (name == "ReloadConfig" && value.empty()) {
+        ReloadConfig(settings);
+    }
+    else if (ConfigLoader::SetParameter(name, value, settings)) {
+        output = "Set " + name + " = " + value;
+        Logger::Log(output);
+    }
+    else {
+        output = "Unknown command or invalid value";
+    }
+}
+
+void Console::Update(GameSettings& settings) {
+    if (IsKeyPressed(KEY_GRAVE)) {
+        open = !open;
+        input.clear();
+    }
+
+    // Р—С‡РёС‚СѓС”РјРѕ СЃРёРјРІРѕР»Рё РЅР°РІС–С‚СЊ РїСЂРё Р·Р°РєСЂРёС‚С–Р№ РєРѕРЅСЃРѕР»С–, С‰РѕР± РІРѕРЅРё РЅРµ РЅР°РєРѕРїРёС‡СѓРІР°Р»РёСЃСЏ.
+    int character = GetCharPressed();
+    while (character > 0) {
+        if (open && character >= 32 && character <= 126 &&
+            character != 96 && character != 126 && input.size() < 80) {
+            input += static_cast<char>(character);
+        }
+        character = GetCharPressed();
+    }
+
+    if (!open) return;
+
+    if (IsKeyPressed(KEY_BACKSPACE) && !input.empty()) {
+        input.pop_back();
+    }
+    if (IsKeyPressed(KEY_ENTER)) {
+        ExecuteCommand(input, settings);
+        input.clear();
+    }
+}
+
+void Console::Draw() const {
+    if (!open) return;
+
+    const int height = GetScreenHeight() / 2;
+    DrawRectangle(0, 0, GetScreenWidth(), height, { 20, 20, 20, 240 });
+    DrawText("CONSOLE", 15, 15, 20, SKYBLUE);
+    DrawText(output.c_str(), 15, 50, 18, RAYWHITE);
+    DrawText(("> " + input).c_str(), 15, height - 30, 20, GREEN);
+}
+
+bool Console::IsOpen() const {
+    return open;
+}
+
+
+=== console.h ===
+#pragma once
+#include "config_loader.h"
+#include <string>
+
+class Console {
+private:
+    bool open = false;
+    std::string input;
+    std::string output = "Type help for commands.";
+    void ExecuteCommand(const std::string& command, GameSettings& settings);
+public:
+    void Update(GameSettings& settings);
+    void Draw() const;
+    bool IsOpen() const;
+    void ReloadConfig(GameSettings& settings);
+};
+
+
+=== enemy.cpp ===
+#include "enemy.h"
+#include "raymath.h"
+
+const float AttackDistance = 1.0f;
+
+Enemy::Enemy(float x, float z, float speed) {
+    position = { x, 0.5f, z };
+    this->speed = speed;
+}
+
+void Enemy::Update(float deltaTime, Vector3 targetPosition) {
+    targetPosition.y = position.y;
+    Vector3 direction = Vector3Subtract(targetPosition, position);
+    float distance = Vector3Length(direction);
+
+    if (distance <= AttackDistance) 
+        return;
+
+    // РљСЂРѕРє РЅРµ РїРѕРІРёРЅРµРЅ РїРµСЂРµРЅРѕСЃРёС‚Рё РІРѕСЂРѕРіР° Р·Р° РјРµР¶Сѓ, РЅР° СЏРєС–Р№ РІС–РЅ Р·РЅРёРєР°С”.
+    float step = speed * deltaTime;
+    float remainingDistance = distance - AttackDistance;
+    if (step > remainingDistance) {
+        step = remainingDistance;
+    }
+
+    direction = Vector3Normalize(direction);
+    Vector3 movement = Vector3Scale(direction, step);
+    position = Vector3Add(position, movement);
+}
+
+bool Enemy::HasReachedTarget(Vector3 targetPosition) const {
+    targetPosition.y = position.y;
+    return Vector3Distance(position, targetPosition) <= AttackDistance + 0.0001f;
+}
+
+void Enemy::Draw() const {
+    DrawCube(position, 1.0f, 1.0f, 1.0f, ORANGE);
+    DrawCubeWires(position, 1.0f, 1.0f, 1.0f, MAROON);
+}
+
+
+=== enemy.h ===
+#pragma once
+#include "raylib.h"
+
+class Enemy {
+private:
+    Vector3 position;
+    float speed;
+public:
+    Enemy(float x, float z, float speed);
+    void Update(float deltaTime, Vector3 targetPosition);
+    bool HasReachedTarget(Vector3 targetPosition) const;
+    void Draw() const;
+};
+
+
+=== enemy_system.cpp ===
+#include "enemy_system.h"
+#include "log.h"
+#include <cmath>
+
+void EnemySystem::Update(float deltaTime, Vector3 targetPosition, const GameSettings& settings) {
+    // РЇРєС‰Рѕ Р»С–РјС–С‚ Р·РјРµРЅС€РёР»Рё, РѕРґСЂР°Р·Сѓ РїСЂРёР±РёСЂР°С”РјРѕ Р·Р°Р№РІРёС… РІРѕСЂРѕРіС–РІ.
+    while (GetCount() > settings.maxEnemies) {
+        enemies.pop_back();
+    }
+
+    for (auto it = enemies.begin(); it != enemies.end();) {
+        it->Update(deltaTime, targetPosition);
+        if (it->HasReachedTarget(targetPosition)) {
+            it = enemies.erase(it);
+            Logger::Log("Enemy reached target");
+        }
+        else {
+            ++it;
+        }
+    }
+
+    spawnTimer += deltaTime;
+    while (spawnTimer >= settings.spawnInterval) {
+        if (GetCount() >= settings.maxEnemies) {
+            spawnTimer = 0.0;
+            break;
+        }
+        spawnTimer -= settings.spawnInterval;
+
+        float angle = GetRandomValue(0, 359) * DEG2RAD;
+        float random = GetRandomValue(0, 1000) / 1000.0f;
+        float speed = settings.minEnemySpeed +
+            (settings.maxEnemySpeed - settings.minEnemySpeed) * random;
+        float x = targetPosition.x + std::cos(angle) * 40.0f;
+        float z = targetPosition.z + std::sin(angle) * 40.0f;
+
+        enemies.push_back(Enemy(x, z, speed));
+        Logger::Log("Enemy spawned");
+    }
+}
+
+void EnemySystem::Draw() const {
+    for (const Enemy& enemy : enemies) {
+        enemy.Draw();
+    }
+}
+
+int EnemySystem::GetCount() const {
+    return static_cast<int>(enemies.size());
+}
+
+
+=== enemy_system.h ===
+#pragma once
+#include "config_loader.h"
+#include "enemy.h"
+#include <list>
+
+class EnemySystem {
+private:
+    std::list<Enemy> enemies;
+    double spawnTimer = 0.0;
+public:
+    void Update(float deltaTime, Vector3 targetPosition, const GameSettings& settings);
+    void Draw() const;
+    int GetCount() const;
+};
+
+
+=== log.cpp ===
+#include "log.h"
+#include "raylib.h"
+
+std::list<LogEntry> Logger::entries;
+
+void Logger::Log(const std::string& text) {
+    entries.push_front({ text, 0.0f });
+}
+
+void Logger::Update(float deltaTime, float lifetime) {
+    for (auto it = entries.begin(); it != entries.end();) {
+        it->age += deltaTime;
+        if (it->age >= lifetime) it = entries.erase(it);
+        else ++it;
+    }
+}
+
+void Logger::Draw() {
+    const int x = GetScreenWidth() - 460;
+    DrawRectangle(x, 12, 448, 36 + static_cast<int>(entries.size()) * 21, { 15, 22, 32, 210 });
+    DrawText("EVENT LOG", x + 12, 22, 18, SKYBLUE);
+    int y = 49;
+    for (const LogEntry& entry : entries) {
+        DrawText(entry.text.c_str(), x + 12, y, 16, RAYWHITE);
+        y += 21;
+    }
+}
+
+
+=== log.h ===
+#pragma once
+#include <list>
+#include <string>
+
+struct LogEntry {
+    std::string text;
+    float age = 0.0f;
+};
+
+class Logger {
+private:
+    static std::list<LogEntry> entries;
+public:
+    static void Log(const std::string& text);
+    static void Update(float deltaTime, float lifetime);
+    static void Draw();
+};
+
+
+=== main.cpp ===
+#include "raylib.h"
+#include "config_loader.h"
+#include "console.h"
+#include "enemy_system.h"
+#include "log.h"
+#include "player_camera.h"
+#include "scope_marker.h"
+#include "static_cube.h"
+#include "target.h"
+#include <vector>
+
+int main() {
+    InitWindow(1280, 800, "Lab 1 - Game engine loop");
+    SetTargetFPS(60);
+
+    GameSettings settings;
+    ConfigLoader::Load(settings);
+    PlayerCamera camera;
+    Target target(0.0f, 0.0f);
+    EnemySystem enemies;
+    Console console;
+
+    std::vector<StaticCube> cubes;
+    cubes.reserve(100 * 100);
+    for (int x = -50; x < 50; ++x) {
+        for (int z = -50; z < 50; ++z) {
+            cubes.push_back(StaticCube(x + 0.5f, z + 0.5f, GRAY));
+        }
+    }
+
+    Logger::Log("Started with default settings");
+
+    while (!WindowShouldClose()) {
+        ScopeMarker::BeginFrame();
+        ScopeMarker frame("Frame", "Frame");
+        float deltaTime = GetFrameTime();
+
+        Logger::Update(deltaTime, settings.logShowTime);
+        console.Update(settings);
+
+        if (IsKeyPressed(KEY_F5)) {
+            console.ReloadConfig(settings);
+        }
+        if (IsKeyPressed(KEY_F1)) {
+            camera.Reset();
+            Logger::Log("Camera reset");
+        }
+        if (!console.IsOpen()) {
+            camera.Update(deltaTime);
+        }
+
+        enemies.Update(deltaTime, target.GetPosition(), settings);
+
+        {
+            ScopeMarker render("Render", "Render");
+            BeginDrawing();
+            ClearBackground(DARKBLUE);
+
+            BeginMode3D(camera.GetCamera());
+            for (const StaticCube& cube : cubes) {
+                cube.Draw();
+            }
+            target.Draw();
+            enemies.Draw();
+            EndMode3D();
+
+            Logger::Draw();
+            ScopeMarker::DrawMarkers();
+            DrawText("WASD / Arrows: move | F1: reset | F5: config | ~: console | Esc: exit",
+                15, GetScreenHeight() - 30, 18, RAYWHITE);
+            console.Draw();
+
+            {
+                ScopeMarker endDrawing("EndDrawing", "Render");
+                EndDrawing();
+            }
+        }
+    }
+
+    CloseWindow();
+    return 0;
+}
+
+
+=== player_camera.cpp ===
+#include "player_camera.h"
+#include "raymath.h"
+
+PlayerCamera::PlayerCamera() {
+    Reset();
+}
+
+void PlayerCamera::Reset() {
+    // Кут до підлоги 45 градусів; у стартовому вікні видно всю платформу.
+    camera.position = { 0.0f, 115.0f, 115.0f };
+    camera.target = { 0.0f, 0.0f, 0.0f };
+    camera.up = { 0.0f, 1.0f, 0.0f };
+    camera.fovy = 55.0f;
+    camera.projection = CAMERA_PERSPECTIVE;
+}
+
+void PlayerCamera::Update(float deltaTime) {
+    Vector3 direction{};
+    if (IsKeyDown(KEY_W) || IsKeyDown(KEY_UP)) direction.z -= 1.0f;
+    if (IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN)) direction.z += 1.0f;
+    if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT)) direction.x -= 1.0f;
+    if (IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT)) direction.x += 1.0f;
+    const Vector3 movement = Vector3Scale(Vector3Normalize(direction), 40.0f * deltaTime);
+    camera.position = Vector3Add(camera.position, movement);
+    camera.target = Vector3Add(camera.target, movement);
+}
+
+Camera3D PlayerCamera::GetCamera() const {
+    return camera;
+}
+
+
+=== player_camera.h ===
+#pragma once
+#include "raylib.h"
+
+class PlayerCamera {
+private:
+    Camera3D camera{};
+public:
+    PlayerCamera();
+    void Reset();
+    void Update(float deltaTime);
+    Camera3D GetCamera() const;
+};
+
+
+=== scope_marker.cpp ===
+#include "scope_marker.h"
+#include "timer.h"
+#include "raylib.h"
+
+std::vector<MarkerData> ScopeMarker::markers;
+std::vector<MarkerData> ScopeMarker::previousMarkers;
+int ScopeMarker::depth = 0;
+
+ScopeMarker::ScopeMarker(const std::string& name, const std::string& category) {
+    startTime = Timer::NowMilliseconds();
+    index = markers.size();
+
+    MarkerData data;
+    data.name = name;
+    data.category = category;
+    data.depth = depth;
+    markers.push_back(data);
+    ++depth;
+}
+
+ScopeMarker::~ScopeMarker() {
+    markers[index].milliseconds = Timer::NowMilliseconds() - startTime;
+    --depth;
+}
+
+void ScopeMarker::BeginFrame() {
+    // РџРѕРєР°Р·СѓС”РјРѕ РїРѕРїРµСЂРµРґРЅС–Р№ РєР°РґСЂ: Р№РѕРіРѕ Frame С‚Р° EndDrawing РІР¶Рµ Р·Р°РІРµСЂС€РµРЅС–.
+    previousMarkers = markers;
+    markers.clear();
+    depth = 0;
+}
+
+void ScopeMarker::DrawMarkers() {
+    DrawRectangle(10, 10, 400, 145, { 20, 20, 20, 220 });
+    DrawText("Profiler (WinAPI, previous frame)", 20, 20, 18, SKYBLUE);
+    DrawText("Block", 20, 50, 16, GRAY);
+    DrawText("Category", 210, 50, 16, GRAY);
+    DrawText("ms", 330, 50, 16, GRAY);
+
+    int y = 75;
+    for (const MarkerData& marker : previousMarkers) {
+        DrawText(marker.name.c_str(), 20 + marker.depth * 15, y, 16, RAYWHITE);
+        DrawText(marker.category.c_str(), 210, y, 16, RAYWHITE);
+        DrawText(TextFormat("%.3f", marker.milliseconds), 330, y, 16, GREEN);
+        y += 22;
+    }
+}
+
+
+=== scope_marker.h ===
+#pragma once
+#include <cstddef>
+#include <string>
+#include <vector>
+
+struct MarkerData {
+    std::string name;
+    std::string category;
+    double milliseconds = 0.0;
+    int depth = 0;
+};
+
+class ScopeMarker {
+private:
+    size_t index;
+    double startTime;
+    static std::vector<MarkerData> markers;
+    static std::vector<MarkerData> previousMarkers;
+    static int depth;
+public:
+    ScopeMarker(const std::string& name, const std::string& category);
+    ~ScopeMarker();
+
+    // РњР°СЂРєРµСЂ РЅРµ РєРѕРїС–СЋС”РјРѕ: РєРѕР¶РЅРѕРјСѓ РєРѕРЅСЃС‚СЂСѓРєС‚РѕСЂСѓ РІС–РґРїРѕРІС–РґР°С” РѕРґРёРЅ РґРµСЃС‚СЂСѓРєС‚РѕСЂ.
+    ScopeMarker(const ScopeMarker&) = delete;
+    ScopeMarker& operator=(const ScopeMarker&) = delete;
+
+    static void BeginFrame();
+    static void DrawMarkers();
+};
+
+
+=== static_cube.cpp ===
+#include "static_cube.h"
+
+StaticCube::StaticCube(float x, float z, Color color) {
+    position = { x, -0.5f, z };
+    this->color = color;
+}
+
+void StaticCube::Draw() const {
+    DrawCube(position, 1.0f, 1.0f, 1.0f, color);
+}
+
+
+=== static_cube.h ===
+#pragma once
+#include "raylib.h"
+
+class StaticCube {
+private:
+    Vector3 position;
+    Color color;
+public:
+    StaticCube(float x, float z, Color color);
+    void Draw() const;
+};
+
+
+=== target.cpp ===
+#include "target.h"
+
+Target::Target(float x, float z) {
+    position = { x, 1.0f, z };
+}
+
+Vector3 Target::GetPosition() const {
+    return position;
+}
+
+void Target::Draw() const {
+    DrawCube(position, 1.0f, 2.0f, 1.0f, GREEN);
+    DrawCubeWires(position, 1.0f, 2.0f, 1.0f, DARKGREEN);
+}
+
+
+=== target.h ===
+#pragma once
+#include "raylib.h"
+
+class Target {
+private:
+    Vector3 position;
+public:
+    Target(float x, float z);
+    Vector3 GetPosition() const;
+    void Draw() const;
+};
+
+
+=== timer.cpp ===
+#include "timer.h"
+
+// windows.h РїС–РґРєР»СЋС‡Р°С”РјРѕ РѕРєСЂРµРјРѕ РІС–Рґ raylib, С‰РѕР± СѓРЅРёРєРЅСѓС‚Рё РєРѕРЅС„Р»С–РєС‚С–РІ С–РјРµРЅ.
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+
+double Timer::NowMilliseconds() {
+    LARGE_INTEGER frequency;
+    LARGE_INTEGER counter;
+    QueryPerformanceFrequency(&frequency);
+    QueryPerformanceCounter(&counter);
+
+    return static_cast<double>(counter.QuadPart) * 1000.0 / frequency.QuadPart;
+}
+
+
+=== timer.h ===
+#pragma once
+
+class Timer {
+public:
+    static double NowMilliseconds();
+};
+
+
+=== config.txt ===
+spawn_interval 1.5
+min_enemy_speed 5.0
+max_enemy_speed 15.0
+max_enemies 30
+log_show_time 5.0
