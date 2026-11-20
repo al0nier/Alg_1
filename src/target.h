@@ -1,11 +1,8 @@
-﻿#pragma once
-#include "raylib.h"
+#pragma once
+#include "game_object.h"
 
-class Target {
-private:
-    Vector3 position;
+class Target : public GameObject {
 public:
-    Target(float x, float z);
-    Vector3 GetPosition() const;
-    void Draw() const;
+    Target(Vector3 position);
+    void Draw() const override;
 };

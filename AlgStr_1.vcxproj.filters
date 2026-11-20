@@ -13,6 +13,9 @@
     <Filter Include="Windows Resource Files">
       <UniqueIdentifier>{6B659E97-575F-C7E9-40CC-5DFA2C652D56}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Game Resource Files\the_infected_knight_textures">
+      <UniqueIdentifier>{f17d7e72-492f-409e-b8e7-c582ff8e7cff}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\config_loader.h">
@@ -86,6 +89,9 @@
     <None Include="src\icon.ico">
       <Filter>Windows Resource Files</Filter>
     </None>
+    <None Include="resources\the_infected_knight.glb">
+      <Filter>Game Resource Files</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="src\application.rc">
@@ -93,8 +99,116 @@
     </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
-    <Image Include="resources\wabbit_alpha.png">
-      <Filter>Game Resource Files</Filter>
+    <ClInclude Include="src\camera_marker.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClCompile Include="src\camera_marker.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClInclude Include="src\editor.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClCompile Include="src\editor.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClInclude Include="src\frustum.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClCompile Include="src\frustum.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClInclude Include="src\game_object.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClCompile Include="src\game_object.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClInclude Include="src\game_world.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClCompile Include="src\game_world.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClInclude Include="src\map_file.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClCompile Include="src\map_file.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClInclude Include="src\renderer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClCompile Include="src\renderer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <None Include="level.map" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="resources\the_infected_knight_textures\README.txt" />
+    <Text Include="..\..\..\Downloads\the_infected_knight_textures\README.txt">
+      <Filter>Game Resource Files\the_infected_knight_textures</Filter>
+    </Text>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\body_diffuse.jpg">
+      <Filter>Game Resource Files\the_infected_knight_textures</Filter>
+    </Image>
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\armor_diffuse.jpg">
+      <Filter>Game Resource Files\the_infected_knight_textures</Filter>
+    </Image>
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\armor_normal.png">
+      <Filter>Game Resource Files\the_infected_knight_textures</Filter>
+    </Image>
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\armor_occlusion.png">
+      <Filter>Game Resource Files\the_infected_knight_textures</Filter>
+    </Image>
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\armor_specular_glossiness.png">
+      <Filter>Game Resource Files\the_infected_knight_textures</Filter>
+    </Image>
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\arms_boots_diffuse.jpg">
+      <Filter>Game Resource Files\the_infected_knight_textures</Filter>
+    </Image>
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\arms_boots_normal.png">
+      <Filter>Game Resource Files\the_infected_knight_textures</Filter>
+    </Image>
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\arms_boots_occlusion.png">
+      <Filter>Game Resource Files\the_infected_knight_textures</Filter>
+    </Image>
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\arms_boots_specular_glossiness.png">
+      <Filter>Game Resource Files\the_infected_knight_textures</Filter>
+    </Image>
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\body_normal.png">
+      <Filter>Game Resource Files\the_infected_knight_textures</Filter>
+    </Image>
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\body_occlusion.png">
+      <Filter>Game Resource Files\the_infected_knight_textures</Filter>
+    </Image>
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\body_specular_glossiness.png">
+      <Filter>Game Resource Files\the_infected_knight_textures</Filter>
+    </Image>
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\head_diffuse.jpg">
+      <Filter>Game Resource Files\the_infected_knight_textures</Filter>
+    </Image>
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\head_occlusion.png">
+      <Filter>Game Resource Files\the_infected_knight_textures</Filter>
+    </Image>
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\head_specular_glossiness.png">
+      <Filter>Game Resource Files\the_infected_knight_textures</Filter>
+    </Image>
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\head_normal.png">
+      <Filter>Game Resource Files\the_infected_knight_textures</Filter>
+    </Image>
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\virus_knife_diffuse.jpg">
+      <Filter>Game Resource Files\the_infected_knight_textures</Filter>
+    </Image>
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\virus_knife_normal.png">
+      <Filter>Game Resource Files\the_infected_knight_textures</Filter>
+    </Image>
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\virus_knife_specular_glossiness.png">
+      <Filter>Game Resource Files\the_infected_knight_textures</Filter>
+    </Image>
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\virus_knife_occlusion.png">
+      <Filter>Game Resource Files\the_infected_knight_textures</Filter>
     </Image>
   </ItemGroup>
 </Project>

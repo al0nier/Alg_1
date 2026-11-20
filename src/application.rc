@@ -10,11 +10,11 @@ BEGIN
     BLOCK "040904E4"    // English US
     BEGIN
       //VALUE "CompanyName", "raylib technologies"
-      VALUE "FileDescription", "Lab 1 - Game engine loop"
+      VALUE "FileDescription", "Lab 2 - Frustum culling"
       VALUE "FileVersion", "1.0.0"
       VALUE "InternalName", "AlgStr_1"
       //VALUE "OriginalFilename", "raylib_app"
-      VALUE "ProductName", "Algorithms and structures of game engines - Lab 1"
+      VALUE "ProductName", "Algorithms and structures of game engines - Lab 2"
       VALUE "ProductVersion", "1.0.0"
     END
   END

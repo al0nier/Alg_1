@@ -1,14 +1,12 @@
-﻿#include "target.h"
+#include "target.h"
 
-Target::Target(float x, float z) {
-    position = { x, 1.0f, z };
-}
-
-Vector3 Target::GetPosition() const {
-    return position;
+Target::Target(Vector3 position) {
+    this->position = position;
+    size = { 1.0f, 2.0f, 1.0f };
+    type = PlayerSpawn;
 }
 
 void Target::Draw() const {
-    DrawCube(position, 1.0f, 2.0f, 1.0f, GREEN);
-    DrawCubeWires(position, 1.0f, 2.0f, 1.0f, DARKGREEN);
+    DrawCube(position, size.x, size.y, size.z, GREEN);
+    DrawCubeWires(position, size.x, size.y, size.z, DARKGREEN);
 }

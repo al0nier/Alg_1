@@ -30,7 +30,7 @@ void ScopeMarker::BeginFrame() {
 }
 
 void ScopeMarker::DrawMarkers() {
-    DrawRectangle(10, 10, 400, 145, { 20, 20, 20, 220 });
+    DrawRectangle(10, 10, 400, 155, { 20, 20, 20, 220 });
     DrawText("Profiler", 20, 20, 18, SKYBLUE);
     DrawText("Block", 20, 50, 16, GRAY);
     DrawText("Category", 210, 50, 16, GRAY);

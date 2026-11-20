@@ -1,27 +1,17 @@
 #include "enemy_system.h"
+#include "game_world.h"
+#include "enemy.h"
 #include "log.h"
 #include <cmath>
 
-void EnemySystem::Update(float deltaTime, Vector3 targetPosition, const GameSettings& settings) {
-    while (GetCount() > settings.maxEnemies) {
-        enemies.pop_back();
-    }
-
-    for (auto it = enemies.begin(); it != enemies.end();) {
-        it->Update(deltaTime, targetPosition);
-        if (it->HasReachedTarget(targetPosition)) {
-            it = enemies.erase(it);
-            Logger::Log("Enemy reached target");
-        }
-        else {
-            ++it;
-        }
-    }
+void EnemySystem::Update(float deltaTime, GameWorld& world, const GameSettings& settings) {
+    GameObject* target = world.GetTarget();
+    if (target == nullptr) return;
 
     spawnTimer += deltaTime;
     while (spawnTimer >= settings.spawnInterval) {
-        if (GetCount() >= settings.maxEnemies) {
-            spawnTimer = 0.0;
+        if (world.GetEnemyCount() >= settings.maxEnemies) {
+            spawnTimer = 0.0f;
             break;
         }
         spawnTimer -= settings.spawnInterval;
@@ -29,20 +19,17 @@ void EnemySystem::Update(float deltaTime, Vector3 targetPosition, const GameSett
         float angle = GetRandomValue(0, 359) * DEG2RAD;
         float random = GetRandomValue(0, 1000) / 1000.0f;
         float speed = settings.minEnemySpeed + (settings.maxEnemySpeed - settings.minEnemySpeed) * random;
-        float x = targetPosition.x + std::cos(angle) * 40.0f;
-        float z = targetPosition.z + std::sin(angle) * 40.0f;
+        Vector3 position = {
+            target->position.x + std::cos(angle) * 40.0f,
+            target->position.y - 1.0f,
+            target->position.z + std::sin(angle) * 40.0f
+        };
 
-        enemies.push_back(Enemy(x, z, speed));
+        world.AddObject(new Enemy(position, speed));
         Logger::Log("Enemy spawned");
     }
 }
 
-void EnemySystem::Draw() const {
-    for (const Enemy& enemy : enemies) {
-        enemy.Draw();
-    }
-}
-
-int EnemySystem::GetCount() const {
-    return static_cast<int>(enemies.size());
+void EnemySystem::Reset() {
+    spawnTimer = 0.0f;
 }

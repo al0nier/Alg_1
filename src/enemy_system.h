@@ -1,14 +1,12 @@
-﻿#pragma once
+#pragma once
 #include "config_loader.h"
-#include "enemy.h"
-#include <list>
+
+class GameWorld;
 
 class EnemySystem {
 private:
-    std::list<Enemy> enemies;
-    double spawnTimer = 0.0;
+    float spawnTimer = 0.0f;
 public:
-    void Update(float deltaTime, Vector3 targetPosition, const GameSettings& settings);
-    void Draw() const;
-    int GetCount() const;
+    void Update(float deltaTime, GameWorld& world, const GameSettings& settings);
+    void Reset();
 };

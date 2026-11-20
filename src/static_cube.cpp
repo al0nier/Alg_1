@@ -1,10 +1,16 @@
-﻿#include "static_cube.h"
+#include "static_cube.h"
 
-StaticCube::StaticCube(float x, float z, Color color) {
-    position = { x, -0.5f, z };
-    this->color = color;
+StaticCube::StaticCube(Vector3 position, bool large) {
+    this->position = position;
+    size = { 1.0f, 1.0f, 1.0f };
+    type = SmallCube;
+    if (large) {
+        size = { 10.0f, 1.0f, 10.0f };
+        type = LargeCube;
+    }
 }
 
 void StaticCube::Draw() const {
-    DrawCube(position, 1.0f, 1.0f, 1.0f, color);
+    DrawCube(position, size.x, size.y, size.z, GRAY);
+    DrawCubeWires(position, size.x, size.y, size.z, DARKGRAY);
 }

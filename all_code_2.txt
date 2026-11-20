@@ -1,0 +1,1618 @@
+﻿
+
+=== README.txt ===
+Extracted from the_infected_knight.glb
+
+Five materials, four textures each. Material order in GLB:
+0 head / face
+1 armor
+2 arms / boots
+3 body
+4 virus / knife
+
+Raylib direct support: LoadModel() can load the mesh, but this file uses KHR_materials_pbrSpecularGlossiness. The built-in GLTF loader does not assign diffuse images from that workflow automatically. Attach each *_diffuse.jpg to a model material's MATERIAL_MAP_ALBEDO slot manually. In raylib's GLTF loader, the model material array typically has a default material at index 0, with the GLB's five materials at indices 1..5.
+
+Normal / occlusion / specular_glossiness require compatible shaders and/or PBR conversion; simply attaching maps will not enable all visual effects with the default shader.
+
+
+=== config.txt ===
+spawn_interval 1.5
+min_enemy_speed 5.0
+max_enemy_speed 15.0
+max_enemies 30
+log_show_time 5.0
+
+
+=== README.txt ===
+Extracted from the_infected_knight.glb
+
+Five materials, four textures each. Material order in GLB:
+0 head / face
+1 armor
+2 arms / boots
+3 body
+4 virus / knife
+
+Raylib direct support: LoadModel() can load the mesh, but this file uses KHR_materials_pbrSpecularGlossiness. The built-in GLTF loader does not assign diffuse images from that workflow automatically. Attach each *_diffuse.jpg to a model material's MATERIAL_MAP_ALBEDO slot manually. In raylib's GLTF loader, the model material array typically has a default material at index 0, with the GLB's five materials at indices 1..5.
+
+Normal / occlusion / specular_glossiness require compatible shaders and/or PBR conversion; simply attaching maps will not enable all visual effects with the default shader.
+
+
+=== camera_marker.cpp ===
+#include "camera_marker.h"
+
+CameraMarker::CameraMarker(Vector3 position) {
+    this->position = position;
+    size = { 1.0f, 1.0f, 1.0f };
+    type = CameraSpawn;
+}
+
+void CameraMarker::Draw() const {
+    DrawCube(position, 1.0f, 1.0f, 1.0f, SKYBLUE);
+    DrawCubeWires(position, 1.0f, 1.0f, 1.0f, BLUE);
+}
+
+
+=== camera_marker.h ===
+#pragma once
+#include "game_object.h"
+
+class CameraMarker : public GameObject {
+public:
+    CameraMarker(Vector3 position);
+    void Draw() const override;
+};
+
+
+=== config_loader.cpp ===
+#include "config_loader.h"
+#include <cmath>
+#include <fstream>
+#include <sstream>
+
+bool ConfigLoader::ReadValue(const std::string& name, const std::string& value, GameSettings& settings) {
+    std::istringstream stream(value);
+
+    if (name == "spawn_interval") 
+        stream >> settings.spawnInterval;
+    else if (name == "min_enemy_speed")
+        stream >> settings.minEnemySpeed;
+    else if (name == "max_enemy_speed")
+        stream >> settings.maxEnemySpeed;
+    else if (name == "max_enemies") 
+        stream >> settings.maxEnemies;
+    else if (name == "log_show_time") 
+        stream >> settings.logShowTime;
+    else return false;
+
+    if (stream.fail()) 
+        return false;
+
+    std::string extra;
+    if (stream >> extra) 
+        return false;
+    return true;
+}
+
+bool ConfigLoader::IsValid(const GameSettings& settings) {
+    if (!std::isfinite(settings.spawnInterval) || !std::isfinite(settings.minEnemySpeed) ||
+        !std::isfinite(settings.maxEnemySpeed) || !std::isfinite(settings.logShowTime))
+        return false;
+
+    if (settings.spawnInterval <= 0 || settings.minEnemySpeed <= 0 ||
+        settings.maxEnemySpeed <= 0 || settings.maxEnemies <= 0 || settings.logShowTime <= 0)
+        return false;
+
+    if (settings.minEnemySpeed > settings.maxEnemySpeed)
+        return false;
+    return true;
+}
+
+bool ConfigLoader::SetParameter(const std::string& name, const std::string& value, GameSettings& settings) {
+    GameSettings newSettings = settings;
+    if (!ReadValue(name, value, newSettings))
+        return false;
+    if (!IsValid(newSettings)) 
+        return false;
+
+    settings = newSettings;
+    return true;
+}
+
+bool ConfigLoader::Load(GameSettings& settings) {
+    std::ifstream file("config.txt");
+    if (!file.is_open()) 
+        return false;
+
+    const std::string names[] = {
+        "spawn_interval", "min_enemy_speed", "max_enemy_speed", "max_enemies", "log_show_time"
+    };
+    GameSettings newSettings = settings;
+    std::string name, value;
+
+    for (int i = 0; i < 5; ++i) {
+        if (!(file >> name >> value))
+            return false;
+        if (name != names[i]) 
+            return false;
+        if (!ReadValue(name, value, newSettings))
+            return false;
+    }
+
+    std::string extra;
+    if (file >> extra) 
+        return false;
+    if (!IsValid(newSettings)) 
+        return false;
+
+    settings = newSettings;
+    return true;
+}
+
+
+=== config_loader.h ===
+#pragma once
+#include <string>
+
+namespace Defaults {
+    const float SpawnInterval = 1.5f;
+    const float MinEnemySpeed = 5.0f;
+    const float MaxEnemySpeed = 15.0f;
+    const int MaxEnemies = 30;
+    const float LogShowTime = 5.0f;
+}
+
+struct GameSettings {
+    float spawnInterval = Defaults::SpawnInterval;
+    float minEnemySpeed = Defaults::MinEnemySpeed;
+    float maxEnemySpeed = Defaults::MaxEnemySpeed;
+    int maxEnemies = Defaults::MaxEnemies;
+    float logShowTime = Defaults::LogShowTime;
+};
+
+class ConfigLoader {
+private:
+    static bool ReadValue(const std::string& name, const std::string& value, GameSettings& settings);
+    static bool IsValid(const GameSettings& settings);
+public:
+    static bool Load(GameSettings& settings);
+    static bool SetParameter(const std::string& name, const std::string& value, GameSettings& settings);
+};
+
+
+=== console.cpp ===
+#include "console.h"
+#include "log.h"
+#include "raylib.h"
+#include <sstream>
+
+void Console::ReloadConfig(GameSettings& settings) {
+    if (ConfigLoader::Load(settings)) {
+        output = "Configuration reloaded";
+    }
+    else {
+        output = "Config not loaded: check file and values";
+    }
+    Logger::Log(output);
+}
+
+void Console::ExecuteCommand(const std::string& command, GameSettings& settings) {
+    std::istringstream stream(command);
+    std::string name, value, extra;
+    if (!(stream >> name))
+        return;
+    stream >> value;
+
+    if (stream >> extra) {
+        output = "Enter one command at a time";
+        return;
+    }
+
+    if (name == "help" && value.empty()) {
+        output = "ReloadConfig - load config.txt\n"
+            "spawn_interval <seconds>\n"
+            "min_enemy_speed <number>\n"
+            "max_enemy_speed <number>\n"
+            "max_enemies <integer>\n"
+            "log_show_time <seconds>\n";
+    }
+    else if (name == "ReloadConfig" && value.empty()) {
+        ReloadConfig(settings);
+    }
+    else if (ConfigLoader::SetParameter(name, value, settings)) {
+        output = "Set " + name + " = " + value;
+        Logger::Log(output);
+    }
+    else {
+        output = "Unknown command or invalid value";
+    }
+}
+
+void Console::Update(GameSettings& settings) {
+    if (IsKeyPressed(KEY_GRAVE)) {
+        open = !open;
+        input.clear();
+    }
+
+    int character = GetCharPressed();
+    while (character > 0) {
+        if (open && character >= 32 && character <= 126 &&
+            character != 96 && character != 126 && input.size() < 80) {
+            input += static_cast<char>(character);
+        }
+        character = GetCharPressed();
+    }
+
+    if (!open) return;
+
+    if (IsKeyPressed(KEY_BACKSPACE) && !input.empty()) {
+        input.pop_back();
+    }
+    if (IsKeyPressed(KEY_ENTER)) {
+        ExecuteCommand(input, settings);
+        input.clear();
+    }
+}
+
+void Console::Draw() const {
+    if (!open) return;
+
+    const int height = GetScreenHeight() / 2;
+    DrawRectangle(0, 0, GetScreenWidth(), height, { 20, 20, 20, 240 });
+    DrawText("CONSOLE", 15, 15, 20, SKYBLUE);
+    DrawText(output.c_str(), 15, 50, 18, RAYWHITE);
+    DrawText(("> " + input).c_str(), 15, height - 30, 20, GREEN);
+}
+
+bool Console::IsOpen() const {
+    return open;
+}
+
+
+=== console.h ===
+#pragma once
+#include "config_loader.h"
+#include <string>
+
+class Console {
+private:
+    bool open = false;
+    std::string input;
+    std::string output = "Type help for commands.";
+    void ExecuteCommand(const std::string& command, GameSettings& settings);
+public:
+    void Update(GameSettings& settings);
+    void Draw() const;
+    bool IsOpen() const;
+    void ReloadConfig(GameSettings& settings);
+};
+
+
+=== editor.cpp ===
+#include "editor.h"
+#include "static_cube.h"
+#include "target.h"
+#include "camera_marker.h"
+#include "raymath.h"
+#include <cmath>
+#include <cfloat>
+
+Editor::Editor() {
+    camera.position = { 60.0f, 100.0f, 120.0f };
+    camera.target = { 0.0f, 0.0f, 0.0f };
+    camera.up = { 0.0f, 1.0f, 0.0f };
+    camera.fovy = 55.0f;
+    camera.projection = CAMERA_PERSPECTIVE;
+
+    Vector3 forward = Vector3Normalize(Vector3Subtract(camera.target, camera.position));
+    yaw = std::atan2(forward.z, forward.x);
+    pitch = std::asin(forward.y);
+}
+
+Editor::~Editor() {
+    StopMouseLook();
+}
+
+void Editor::StopMouseLook() {
+    if (mouseLook) {
+        EnableCursor();
+        mouseLook = false;
+    }
+}
+
+GameObject* Editor::PickObject(Ray ray, const GameWorld& world, RayCollision& collision) const {
+    GameObject* nearest = nullptr;
+    collision.distance = FLT_MAX;
+    collision.hit = false;
+    for (GameObject* object : world.GetObjects()) {
+        if (!object->active) continue;
+        RayCollision hit = GetRayCollisionBox(ray, object->GetBounds());
+        if (hit.hit && hit.distance >= 0 && hit.distance < collision.distance) {
+            collision = hit;
+            nearest = object;
+        }
+    }
+    return nearest;
+}
+
+bool Editor::FindPosition(Ray ray, const GameWorld& world, Vector3& position) const {
+    if (selectedType == CameraSpawn) {
+        // РўРѕС‡РєР° РєР°РјРµСЂРё РІС–Р»СЊРЅРѕ СЂРѕР·РјС–С‰СѓС”С‚СЊСЃСЏ РІР·РґРѕРІР¶ РїСЂРѕРјРµРЅСЏ, Р±РµР· РїСЂРёРІ'СЏР·РєРё РґРѕ Р·РµРјР»С–.
+        position = Vector3Add(ray.position, Vector3Scale(ray.direction, placementDistance));
+        position.x = std::round(position.x);
+        position.y = std::round(position.y);
+        position.z = std::round(position.z);
+        return true;
+    }
+
+    RayCollision collision{};
+    PickObject(ray, world, collision);
+    if (!collision.hit) {
+        // РЇРєС‰Рѕ РїСЂРѕРјС–РЅСЊ РЅРµ РІР»СѓС‡РёРІ РІ РѕР±'С”РєС‚, РІРёРєРѕСЂРёСЃС‚РѕРІСѓС”РјРѕ РїР»РѕС‰РёРЅСѓ Р·РµРјР»С– y=0.
+        if (std::fabs(ray.direction.y) < 0.0001f) return false;
+        float distance = -ray.position.y / ray.direction.y;
+        if (distance <= 0) return false;
+        collision.point = Vector3Add(ray.position, Vector3Scale(ray.direction, distance));
+        collision.normal = { 0.0f, 1.0f, 0.0f };
+    }
+
+    float offset = std::fabs(collision.normal.x) * previewSize.x / 2 +
+        std::fabs(collision.normal.y) * previewSize.y / 2 +
+        std::fabs(collision.normal.z) * previewSize.z / 2;
+    position = Vector3Add(collision.point, Vector3Scale(collision.normal, offset + 0.001f));
+
+    if (selectedType == LargeCube) {
+        position.x = std::round(position.x);
+        position.z = std::round(position.z);
+    }
+    else {
+        position.x = std::floor(position.x) + 0.5f;
+        position.z = std::floor(position.z) + 0.5f;
+    }
+    position.y = std::floor(position.y) + 0.5f;
+    if (selectedType == PlayerSpawn)
+        position.y = std::round(collision.point.y + 1.0f);
+    return true;
+}
+
+void Editor::Update(float deltaTime, GameWorld& world) {
+    if (IsMouseButtonDown(MOUSE_BUTTON_MIDDLE)) {
+        if (!mouseLook) {
+            DisableCursor();
+            mouseLook = true;
+        }
+        else {
+            Vector2 mouse = GetMouseDelta();
+            yaw += mouse.x * 0.003f;
+            pitch -= mouse.y * 0.003f;
+            pitch = Clamp(pitch, -89.0f * DEG2RAD, 89.0f * DEG2RAD);
+        }
+    }
+    else {
+        StopMouseLook();
+    }
+
+    Vector3 forward = {
+        std::cos(pitch) * std::cos(yaw),
+        std::sin(pitch),
+        std::cos(pitch) * std::sin(yaw)
+    };
+    Vector3 right = Vector3Normalize(Vector3CrossProduct(forward, camera.up));
+    Vector3 direction{};
+    if (IsKeyDown(KEY_W)) direction = Vector3Add(direction, forward);
+    if (IsKeyDown(KEY_S)) direction = Vector3Subtract(direction, forward);
+    if (IsKeyDown(KEY_A)) direction = Vector3Subtract(direction, right);
+    if (IsKeyDown(KEY_D)) direction = Vector3Add(direction, right);
+    if (IsKeyDown(KEY_Q)) direction.y -= 1.0f;
+    if (IsKeyDown(KEY_E)) direction.y += 1.0f;
+
+    Vector3 movement = Vector3Scale(Vector3Normalize(direction), 40.0f * deltaTime);
+    camera.position = Vector3Add(camera.position, movement);
+    camera.target = Vector3Add(camera.position, forward);
+
+    if (IsKeyPressed(KEY_ONE)) selectedType = SmallCube;
+    if (IsKeyPressed(KEY_TWO)) selectedType = LargeCube;
+    if (IsKeyPressed(KEY_THREE)) selectedType = PlayerSpawn;
+    if (IsKeyPressed(KEY_FOUR)) selectedType = CameraSpawn;
+    previewSize = { 1.0f, 1.0f, 1.0f };
+    if (selectedType == LargeCube) previewSize = { 10.0f, 1.0f, 10.0f };
+    if (selectedType == PlayerSpawn) previewSize = { 1.0f, 2.0f, 1.0f };
+
+    if (mouseLook) {
+        hasPreview = false;
+        return;
+    }
+    if (selectedType == CameraSpawn) {
+        placementDistance += GetMouseWheelMove() * 2.0f;
+        placementDistance = Clamp(placementDistance, 2.0f, 500.0f);
+    }
+
+    Ray ray = GetScreenToWorldRay(GetMousePosition(), camera);
+    if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
+        RayCollision collision{};
+        GameObject* object = PickObject(ray, world, collision);
+        if (object != nullptr) world.RemoveObject(object);
+    }
+
+    hasPreview = FindPosition(ray, world, previewPosition);
+    if (hasPreview && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+        if (selectedType == SmallCube)
+            world.AddObject(new StaticCube(previewPosition));
+        else if (selectedType == LargeCube)
+            world.AddObject(new StaticCube(previewPosition, true));
+        else if (selectedType == PlayerSpawn)
+            world.AddObject(new Target(previewPosition));
+        else if (selectedType == CameraSpawn)
+            world.AddObject(new CameraMarker(previewPosition));
+    }
+}
+
+Camera3D Editor::GetCamera() const {
+    return camera;
+}
+
+void Editor::DrawPreview() const {
+    if (!hasPreview) return;
+    BeginMode3D(camera);
+    DrawCubeWires(previewPosition, previewSize.x + 0.02f, previewSize.y + 0.02f,
+        previewSize.z + 0.02f, YELLOW);
+    EndMode3D();
+}
+
+void Editor::DrawHelp() const {
+    const char* names[] = { "Cube 1x1x1", "Slab 10x10x1", "Player spawn", "Camera spawn" };
+    DrawText(TextFormat("EDITOR | Selected %d: %s | Simulation paused", selectedType, names[selectedType - 1]),
+        15, GetScreenHeight() - 105, 18, YELLOW);
+    if (selectedType == CameraSpawn) {
+        DrawText(TextFormat("Wheel: camera placement distance %.0f | Position: %.0f %.0f %.0f",
+            placementDistance, previewPosition.x, previewPosition.y, previewPosition.z),
+            15, GetScreenHeight() - 80, 18, YELLOW);
+    }
+    DrawText("1-4: select | LMB: add | RMB: delete | Hold MMB: look | WASD: fly | Q/E: height",
+        15, GetScreenHeight() - 55, 18, RAYWHITE);
+}
+
+
+=== editor.h ===
+#pragma once
+#include "game_world.h"
+
+class Editor {
+private:
+    Camera3D camera{};
+    float yaw = 0.0f;
+    float pitch = 0.0f;
+    bool mouseLook = false;
+    float placementDistance = 20.0f;
+    int selectedType = SmallCube;
+    Vector3 previewPosition{};
+    Vector3 previewSize{ 1.0f, 1.0f, 1.0f };
+    bool hasPreview = false;
+
+    GameObject* PickObject(Ray ray, const GameWorld& world, RayCollision& collision) const;
+    bool FindPosition(Ray ray, const GameWorld& world, Vector3& position) const;
+public:
+    Editor();
+    ~Editor();
+    void Update(float deltaTime, GameWorld& world);
+    void StopMouseLook();
+    Camera3D GetCamera() const;
+    void DrawPreview() const;
+    void DrawHelp() const;
+};
+
+
+=== enemy.cpp ===
+#include "enemy.h"
+#include "raymath.h"
+#include "rlgl.h"
+#include <vector>
+
+const float AttackDistance = 1.0f;
+Model Enemy::model{};
+BoundingBox Enemy::modelBounds{};
+float Enemy::modelScale = 1.0f;
+Vector3 Enemy::modelOffset{};
+
+bool Enemy::LoadResources() {
+    const char* path = "resources/the_infected_knight.glb";
+    if (!FileExists(path)) return false;
+
+    model = LoadModel(path);
+    if (!IsModelValid(model)) return false;
+
+    // РџРѕСЂСЏРґРѕРє РјР°С‚РµСЂС–Р°Р»С–РІ Сѓ С†С–Р№ GLB: РіРѕР»РѕРІР°, Р±СЂРѕРЅСЏ, СЂСѓРєРё/С‡РѕР±РѕС‚Рё, С‚С–Р»Рѕ, РІС–СЂСѓСЃ/РЅС–Р¶.
+    // Р†РЅРґРµРєСЃ 0 Сѓ raylib Р·Р°Р№РЅСЏС‚РёР№ СЃС‚Р°РЅРґР°СЂС‚РЅРёРј РјР°С‚РµСЂС–Р°Р»РѕРј.
+    const char* textureFiles[] = {
+        "head_diffuse.jpg", "armor_diffuse.jpg", "arms_boots_diffuse.jpg",
+        "body_diffuse.jpg", "virus_knife_diffuse.jpg"
+    };
+    if (model.materialCount < 6) return false;
+    for (int i = 0; i < 5; ++i) {
+        Texture2D texture = LoadTexture(TextFormat(
+            "resources/the_infected_knight_textures/textures/%s", textureFiles[i]));
+        if (texture.id == 0) return false;
+        model.materials[i + 1].maps[MATERIAL_MAP_ALBEDO].texture = texture;
+        model.materials[i + 1].maps[MATERIAL_MAP_ALBEDO].color = WHITE;
+    }
+
+    // РћРґРЅР° СЃРїС–Р»СЊРЅР° РјРѕРґРµР»СЊ РґР»СЏ РІСЃС–С… РІРѕСЂРѕРіС–РІ. РђРЅС–РјР°С†С–С— РЅРµ Р·Р°РІР°РЅС‚Р°Р¶СѓС”РјРѕ.
+    // Р¦СЏ GLB Сѓ СЃС‚Р°С‚РёС‡РЅС–Р№ РїРѕР·С– РјР°С” РІС–СЃСЊ РІРёСЃРѕС‚Рё РІР·РґРѕРІР¶ -Z. РЎС‚Р°РІРёРјРѕ С—С— РІРµСЂС‚РёРєР°Р»СЊРЅРѕ.
+    BoundingBox original = GetModelBoundingBox(model);
+    model.transform = MatrixRotateX(PI / 2);
+    modelBounds.min = { original.min.x, -original.max.z, original.min.y };
+    modelBounds.max = { original.max.x, -original.min.z, original.max.y };
+    float height = modelBounds.max.y - modelBounds.min.y;
+    if (height <= 0.0f) return false;
+    modelScale = 2.0f / height;
+    modelOffset.x = -(modelBounds.min.x + modelBounds.max.x) * 0.5f * modelScale;
+    modelOffset.y = -modelBounds.min.y * modelScale;
+    modelOffset.z = -(modelBounds.min.z + modelBounds.max.z) * 0.5f * modelScale;
+    return true;
+}
+
+void Enemy::UnloadResources() {
+    // UnloadModel РЅРµ Р·РІС–Р»СЊРЅСЏС” С‚РµРєСЃС‚СѓСЂРё; СЃРїС–Р»СЊРЅСѓ С‚РµРєСЃС‚СѓСЂСѓ РІРёРґР°Р»СЏС”РјРѕ Р»РёС€Рµ РѕРґРёРЅ СЂР°Р·.
+    std::vector<unsigned int> unloaded;
+    for (int i = 0; i < model.materialCount; ++i) {
+        for (int j = MATERIAL_MAP_ALBEDO; j <= MATERIAL_MAP_BRDF; ++j) {
+            Texture2D texture = model.materials[i].maps[j].texture;
+            if (texture.id == 0 || texture.id == rlGetTextureIdDefault()) continue;
+            bool found = false;
+            for (unsigned int id : unloaded) {
+                if (id == texture.id) found = true;
+            }
+            if (!found) {
+                UnloadTexture(texture);
+                unloaded.push_back(texture.id);
+            }
+        }
+    }
+    UnloadModel(model);
+    model = {};
+}
+
+Enemy::Enemy(Vector3 position, float speed) {
+    this->position = position;
+    this->speed = speed;
+    type = EnemyObject;
+}
+
+void Enemy::Update(float deltaTime, Vector3 targetPosition) {
+    targetPosition.y = position.y;
+    Vector3 direction = Vector3Subtract(targetPosition, position);
+    float distance = Vector3Length(direction);
+    float remainingDistance = distance - AttackDistance;
+    float step = speed * deltaTime;
+
+    if (remainingDistance <= step) {
+        // Р’РёРґР°Р»РµРЅРЅСЏРј РѕР±'С”РєС‚Р° Р·Р°Р№РјР°С”С‚СЊСЃСЏ GameWorld РїС–СЃР»СЏ Р·Р°РІРµСЂС€РµРЅРЅСЏ РѕР±С…РѕРґСѓ.
+        active = false;
+        return;
+    }
+
+    direction = Vector3Normalize(direction);
+    position = Vector3Add(position, Vector3Scale(direction, step));
+}
+
+void Enemy::Draw() const {
+    Vector3 drawPosition = Vector3Add(position, modelOffset);
+    DrawModel(model, drawPosition, modelScale, WHITE);
+}
+
+BoundingBox Enemy::GetBounds() const {
+    BoundingBox bounds;
+    Vector3 offset = Vector3Add(position, modelOffset);
+    bounds.min = Vector3Add(Vector3Scale(modelBounds.min, modelScale), offset);
+    bounds.max = Vector3Add(Vector3Scale(modelBounds.max, modelScale), offset);
+    return bounds;
+}
+
+
+=== enemy.h ===
+#pragma once
+#include "game_object.h"
+
+class Enemy : public DynamicObject {
+private:
+    float speed;
+    static Model model;
+    static BoundingBox modelBounds;
+    static float modelScale;
+    static Vector3 modelOffset;
+public:
+    Enemy(Vector3 position, float speed);
+    void Update(float deltaTime, Vector3 targetPosition) override;
+    void Draw() const override;
+    BoundingBox GetBounds() const override;
+
+    static bool LoadResources();
+    static void UnloadResources();
+};
+
+
+=== enemy_system.cpp ===
+#include "enemy_system.h"
+#include "game_world.h"
+#include "enemy.h"
+#include "log.h"
+#include <cmath>
+
+void EnemySystem::Update(float deltaTime, GameWorld& world, const GameSettings& settings) {
+    GameObject* target = world.GetTarget();
+    if (target == nullptr) return;
+
+    spawnTimer += deltaTime;
+    while (spawnTimer >= settings.spawnInterval) {
+        if (world.GetEnemyCount() >= settings.maxEnemies) {
+            spawnTimer = 0.0f;
+            break;
+        }
+        spawnTimer -= settings.spawnInterval;
+
+        float angle = GetRandomValue(0, 359) * DEG2RAD;
+        float random = GetRandomValue(0, 1000) / 1000.0f;
+        float speed = settings.minEnemySpeed + (settings.maxEnemySpeed - settings.minEnemySpeed) * random;
+        Vector3 position = {
+            target->position.x + std::cos(angle) * 40.0f,
+            target->position.y - 1.0f,
+            target->position.z + std::sin(angle) * 40.0f
+        };
+
+        world.AddObject(new Enemy(position, speed));
+        Logger::Log("Enemy spawned");
+    }
+}
+
+void EnemySystem::Reset() {
+    spawnTimer = 0.0f;
+}
+
+
+=== enemy_system.h ===
+#pragma once
+#include "config_loader.h"
+
+class GameWorld;
+
+class EnemySystem {
+private:
+    float spawnTimer = 0.0f;
+public:
+    void Update(float deltaTime, GameWorld& world, const GameSettings& settings);
+    void Reset();
+};
+
+
+=== frustum.cpp ===
+#include "frustum.h"
+#include "raymath.h"
+#include "rlgl.h"
+#include <cmath>
+
+void Frustum::SetPlane(int index, Vector3 normal, Vector3 point) {
+    planes[index].normal = Vector3Normalize(normal);
+    planes[index].distance = -Vector3DotProduct(planes[index].normal, point);
+}
+
+void Frustum::Update(Camera3D camera) {
+    float aspect = static_cast<float>(GetScreenWidth()) / GetScreenHeight();
+    float vertical = std::tan(camera.fovy * DEG2RAD / 2);
+    float horizontal = vertical * aspect;
+
+    Vector3 forward = Vector3Normalize(Vector3Subtract(camera.target, camera.position));
+    Vector3 right = Vector3Normalize(Vector3CrossProduct(forward, camera.up));
+    Vector3 up = Vector3Normalize(Vector3CrossProduct(right, forward));
+
+    // Р’С–РґСЃС‚Р°РЅС– Р·Р±С–РіР°СЋС‚СЊСЃСЏ Р· Р±Р»РёР¶РЅСЊРѕСЋ С– РґР°Р»СЊРЅСЊРѕСЋ РїР»РѕС‰РёРЅР°РјРё raylib.
+    float nearDistance = static_cast<float>(rlGetCullDistanceNear());
+    float farDistance = static_cast<float>(rlGetCullDistanceFar());
+    SetPlane(0, forward, Vector3Add(camera.position, Vector3Scale(forward, nearDistance)));
+    SetPlane(1, Vector3Negate(forward), Vector3Add(camera.position, Vector3Scale(forward, farDistance)));
+
+    // РќРѕСЂРјР°Р»С– РІСЃС–С… С€РµСЃС‚Рё РїР»РѕС‰РёРЅ СЃРїСЂСЏРјРѕРІР°РЅС– РІСЃРµСЂРµРґРёРЅСѓ РїС–СЂР°РјС–РґРё.
+    SetPlane(2, Vector3Add(right, Vector3Scale(forward, horizontal)), camera.position);
+    SetPlane(3, Vector3Add(Vector3Negate(right), Vector3Scale(forward, horizontal)), camera.position);
+    SetPlane(4, Vector3Add(up, Vector3Scale(forward, vertical)), camera.position);
+    SetPlane(5, Vector3Add(Vector3Negate(up), Vector3Scale(forward, vertical)), camera.position);
+}
+
+bool Frustum::IsVisible(BoundingBox bounds) const {
+    Vector3 center = Vector3Scale(Vector3Add(bounds.min, bounds.max), 0.5f);
+    Vector3 halfSize = Vector3Scale(Vector3Subtract(bounds.max, bounds.min), 0.5f);
+
+    for (const Plane& plane : planes) {
+        float distance = Vector3DotProduct(plane.normal, center) + plane.distance;
+        float radius = std::fabs(plane.normal.x) * halfSize.x +
+            std::fabs(plane.normal.y) * halfSize.y +
+            std::fabs(plane.normal.z) * halfSize.z;
+
+        // РљРѕСЂРѕР±РєР° РїРѕРІРЅС–СЃС‚СЋ Р·РѕРІРЅС– С…РѕС‡Р° Р± РѕРґРЅС–С”С— РїР»РѕС‰РёРЅРё вЂ” РѕР±'С”РєС‚ РЅРµ РјР°Р»СЋС”РјРѕ.
+        if (distance + radius < -0.0001f)
+            return false;
+    }
+    return true;
+}
+
+
+=== frustum.h ===
+#pragma once
+#include "raylib.h"
+
+struct Plane {
+    Vector3 normal;
+    float distance;
+};
+
+class Frustum {
+private:
+    Plane planes[6]{};
+    void SetPlane(int index, Vector3 normal, Vector3 point);
+public:
+    void Update(Camera3D camera);
+    bool IsVisible(BoundingBox bounds) const;
+};
+
+
+=== game_object.cpp ===
+#include "game_object.h"
+
+GameObject::~GameObject() {
+}
+
+BoundingBox GameObject::GetBounds() const {
+    BoundingBox bounds;
+    bounds.min = { position.x - size.x / 2, position.y - size.y / 2, position.z - size.z / 2 };
+    bounds.max = { position.x + size.x / 2, position.y + size.y / 2, position.z + size.z / 2 };
+    return bounds;
+}
+
+
+=== game_object.h ===
+#pragma once
+#include "raylib.h"
+
+enum ObjectType {
+    SmallCube = 1,
+    LargeCube = 2,
+    PlayerSpawn = 3,
+    CameraSpawn = 4,
+    EnemyObject = 5
+};
+
+class GameObject {
+public:
+    Vector3 position{};
+    Vector3 size{};
+    ObjectType type = SmallCube;
+    bool active = true;
+
+    virtual ~GameObject();
+    virtual void Draw() const = 0;
+    virtual BoundingBox GetBounds() const;
+};
+
+// РўС–Р»СЊРєРё СЂСѓС…РѕРјС– РѕР±'С”РєС‚Рё РјР°СЋС‚СЊ Update. РЎС‚Р°С‚РёС‡РЅС– РєСѓР±Рё РЅРµ РѕРЅРѕРІР»СЋСЋС‚СЊСЃСЏ.
+class DynamicObject : public GameObject {
+public:
+    virtual void Update(float deltaTime, Vector3 targetPosition) = 0;
+};
+
+
+=== game_world.cpp ===
+#include "game_world.h"
+#include "static_cube.h"
+#include "target.h"
+#include "camera_marker.h"
+#include "enemy.h"
+#include "log.h"
+
+GameWorld::GameWorld() {
+    ready = Enemy::LoadResources();
+    if (!ready) Logger::Log("Cannot load knight model or textures");
+    CreateDefaultLevel();
+}
+
+GameWorld::~GameWorld() {
+    Clear();
+    Enemy::UnloadResources();
+}
+
+bool GameWorld::IsReady() const {
+    return ready;
+}
+
+void GameWorld::CreateDefaultLevel() {
+    Clear();
+    for (int x = -50; x < 50; x += 10) {
+        for (int z = -50; z < 50; z += 10) {
+            AddObject(new StaticCube({ x + 5.0f, -0.5f, z + 5.0f }, true));
+        }
+    }
+    AddObject(new Target({ 0.0f, 1.0f, 0.0f }));
+    AddObject(new CameraMarker({ 0.0f, 115.0f, 115.0f }));
+}
+
+void GameWorld::Clear() {
+    for (GameObject* object : objects) {
+        delete object;
+    }
+    objects.clear();
+    dynamicObjects.clear();
+    target = nullptr;
+    cameraMarker = nullptr;
+    enemySystem.Reset();
+}
+
+void GameWorld::AddObject(GameObject* object) {
+    // РЈ СЃРІС–С‚С– РѕРґРЅР° С‚РѕС‡РєР° РіСЂР°РІС†СЏ С‚Р° РѕРґРЅР° С‚РѕС‡РєР° С–РіСЂРѕРІРѕС— РєР°РјРµСЂРё.
+    if (object->type == PlayerSpawn) {
+        if (target != nullptr) RemoveObject(target);
+        target = object;
+    }
+    if (object->type == CameraSpawn) {
+        if (cameraMarker != nullptr) RemoveObject(cameraMarker);
+        cameraMarker = object;
+    }
+    objects.push_back(object);
+
+    DynamicObject* dynamic = dynamic_cast<DynamicObject*>(object);
+    if (dynamic != nullptr) {
+        dynamicObjects.push_back(dynamic);
+    }
+}
+
+void GameWorld::RemoveObject(GameObject* object) {
+    if (object == target) target = nullptr;
+    if (object == cameraMarker) cameraMarker = nullptr;
+
+    DynamicObject* dynamic = dynamic_cast<DynamicObject*>(object);
+    if (dynamic != nullptr) dynamicObjects.remove(dynamic);
+
+    for (auto it = objects.begin(); it != objects.end(); ++it) {
+        if (*it == object) {
+            objects.erase(it);
+            delete object;
+            return;
+        }
+    }
+}
+
+void GameWorld::Update(float deltaTime, const GameSettings& settings) {
+    while (GetEnemyCount() > settings.maxEnemies) {
+        RemoveObject(dynamicObjects.back());
+    }
+    if (target == nullptr || !ready) return;
+
+    // РќР° РІС–РґРјС–РЅСѓ РІС–Рґ СЂРµРЅРґРµСЂРёРЅРіСѓ, СЃРёРјСѓР»СЏС†С–СЏ РЅРµ Р·Р°Р»РµР¶РёС‚СЊ РІС–Рґ РІРёРґРёРјРѕСЃС‚С– РѕР±'С”РєС‚Р°.
+    for (DynamicObject* object : dynamicObjects) {
+        object->Update(deltaTime, target->position);
+    }
+
+    for (auto it = dynamicObjects.begin(); it != dynamicObjects.end();) {
+        DynamicObject* object = *it;
+        ++it;
+        if (!object->active) {
+            RemoveObject(object);
+            Logger::Log("Enemy reached target");
+        }
+    }
+    enemySystem.Update(deltaTime, *this, settings);
+}
+
+void GameWorld::Draw(Camera3D camera, bool inEditor) {
+    renderer.Draw(objects, camera, inEditor);
+}
+
+void GameWorld::DrawStatistics() const {
+    renderer.DrawStatistics();
+}
+
+const std::vector<GameObject*>& GameWorld::GetObjects() const {
+    return objects;
+}
+
+GameObject* GameWorld::GetTarget() const {
+    return target;
+}
+
+GameObject* GameWorld::GetCameraMarker() const {
+    return cameraMarker;
+}
+
+int GameWorld::GetEnemyCount() const {
+    return static_cast<int>(dynamicObjects.size());
+}
+
+
+=== game_world.h ===
+#pragma once
+#include "game_object.h"
+#include "enemy_system.h"
+#include "renderer.h"
+#include <list>
+#include <vector>
+
+class GameWorld {
+private:
+    std::vector<GameObject*> objects;
+    std::list<DynamicObject*> dynamicObjects;
+    GameObject* target = nullptr;
+    GameObject* cameraMarker = nullptr;
+    EnemySystem enemySystem;
+    Renderer renderer;
+    bool ready;
+
+public:
+    GameWorld();
+    ~GameWorld();
+    GameWorld(const GameWorld&) = delete;
+    GameWorld& operator=(const GameWorld&) = delete;
+
+    bool IsReady() const;
+    void CreateDefaultLevel();
+    void Clear();
+    void AddObject(GameObject* object);
+    void RemoveObject(GameObject* object);
+    void Update(float deltaTime, const GameSettings& settings);
+    void Draw(Camera3D camera, bool inEditor);
+    void DrawStatistics() const;
+
+    const std::vector<GameObject*>& GetObjects() const;
+    GameObject* GetTarget() const;
+    GameObject* GetCameraMarker() const;
+    int GetEnemyCount() const;
+};
+
+
+=== log.cpp ===
+#include "log.h"
+#include "raylib.h"
+
+std::list<LogEntry> Logger::entries;
+
+void Logger::Log(const std::string& text) {
+    entries.push_front({ text, 0.0f });
+}
+
+void Logger::Update(float deltaTime, float lifetime) {
+    for (auto it = entries.begin(); it != entries.end();) {
+        it->age += deltaTime;
+        if (it->age >= lifetime) it = entries.erase(it);
+        else ++it;
+    }
+}
+
+void Logger::Draw() {
+    const int x = GetScreenWidth() - 460;
+    DrawRectangle(x, 12, 448, 36 + static_cast<int>(entries.size()) * 21, { 15, 22, 32, 210 });
+    DrawText("Event Log", x + 12, 22, 18, SKYBLUE);
+    int y = 49;
+    for (const LogEntry& entry : entries) {
+        DrawText(entry.text.c_str(), x + 12, y, 16, RAYWHITE);
+        y += 21;
+    }
+}
+
+
+=== log.h ===
+#pragma once
+#include <list>
+#include <string>
+
+struct LogEntry {
+    std::string text;
+    float age = 0.0f;
+};
+
+class Logger {
+private:
+    static std::list<LogEntry> entries;
+public:
+    static void Log(const std::string& text);
+    static void Update(float deltaTime, float lifetime);
+    static void Draw();
+};
+
+
+=== main.cpp ===
+#include "raylib.h"
+#include "config_loader.h"
+#include "console.h"
+#include "editor.h"
+#include "game_world.h"
+#include "log.h"
+#include "map_file.h"
+#include "player_camera.h"
+#include "scope_marker.h"
+
+int main() {
+    InitWindow(1280, 800, "Lab 2 - Frustum culling");
+    SetTargetFPS(60);
+
+    GameSettings settings;
+    if (!ConfigLoader::Load(settings)) {
+        Logger::Log("Failed to load config. Using defaults.");
+    }
+
+    // РЎРІС–С‚ Р·РІС–Р»СЊРЅСЏС” РјРѕРґРµР»СЊ С– С‚РµРєСЃС‚СѓСЂРё РґРѕ Р·Р°РєСЂРёС‚С‚СЏ РІС–РєРЅР°.
+    {
+        GameWorld world;
+        PlayerCamera camera;
+        Editor editor;
+        Console console;
+        bool inEditor = false;
+
+        if (MapFile::Load(world)) {
+            Logger::Log("Loaded level.map");
+            if (world.GetCameraMarker() != nullptr)
+                camera.SetPosition(world.GetCameraMarker()->position);
+        }
+        else {
+            Logger::Log("Cannot load level.map. Using default level.");
+        }
+
+        while (!WindowShouldClose()) {
+            ScopeMarker::BeginFrame();
+            ScopeMarker frame("Frame", "Frame");
+            float deltaTime = GetFrameTime();
+
+            Camera3D activeCamera;
+            {
+                ScopeMarker update("Update", "Update");
+                Logger::Update(deltaTime, settings.logShowTime);
+                console.Update(settings);
+
+                if (IsKeyPressed(KEY_F5)) {
+                    console.ReloadConfig(settings);
+                }
+                if (!console.IsOpen()) {
+                    if (IsKeyPressed(KEY_F1)) {
+                        inEditor = !inEditor;
+                        if (!inEditor && world.GetCameraMarker() != nullptr)
+                            camera.SetPosition(world.GetCameraMarker()->position);
+                    }
+                    if (IsKeyPressed(KEY_F2)) {
+                        if (MapFile::Save(world)) Logger::Log("Saved level.map");
+                        else Logger::Log("Cannot save level.map");
+                    }
+                    if (IsKeyPressed(KEY_F3)) {
+                        if (MapFile::Load(world)) {
+                            Logger::Log("Loaded level.map");
+                            if (world.GetCameraMarker() != nullptr)
+                                camera.SetPosition(world.GetCameraMarker()->position);
+                        }
+                        else Logger::Log("Cannot load level.map");
+                    }
+                }
+
+                Vector3 targetPosition = { 0.0f, 0.0f, 0.0f };
+                if (world.GetTarget() != nullptr)
+                    targetPosition = world.GetTarget()->position;
+
+                if (!inEditor || console.IsOpen()) editor.StopMouseLook();
+                if (inEditor) {
+                    if (!console.IsOpen()) editor.Update(deltaTime, world);
+                    activeCamera = editor.GetCamera();
+                }
+                else {
+                    world.Update(deltaTime, settings);
+                    camera.Update(deltaTime, targetPosition, !console.IsOpen());
+                    activeCamera = camera.GetCamera();
+                }
+            }
+
+            {
+                ScopeMarker render("Render", "Render");
+                BeginDrawing();
+                ClearBackground(DARKBLUE);
+
+                world.Draw(activeCamera, inEditor);
+                if (inEditor) editor.DrawPreview();
+
+                Logger::Draw();
+                ScopeMarker::DrawMarkers();
+                world.DrawStatistics();
+                if (inEditor) editor.DrawHelp();
+                if (!world.IsReady())
+                    DrawText("Check knight model and textures in resources", 15, 205, 18, RED);
+
+                DrawText("F1: editor/game | F2: save | F3: load | F5: config | ~: console | Esc: exit",
+                    15, GetScreenHeight() - 30, 18, RAYWHITE);
+                console.Draw();
+
+                {
+                    ScopeMarker endDrawing("EndDrawing", "Render");
+                    EndDrawing();
+                }
+            }
+        }
+    }
+
+    CloseWindow();
+    return 0;
+}
+
+
+=== map_file.cpp ===
+#include "map_file.h"
+#include "static_cube.h"
+#include "target.h"
+#include "camera_marker.h"
+#include <cmath>
+#include <fstream>
+#include <iomanip>
+#include <sstream>
+#include <vector>
+
+bool MapFile::Save(const GameWorld& world) {
+    std::ofstream file("level.map");
+    if (!file.is_open()) return false;
+    file << std::setprecision(9);
+    const char* names[] = { "", "SmallCube", "LargeCube", "PlayerSpawn", "CameraSpawn" };
+
+    for (GameObject* object : world.GetObjects()) {
+        // РљР°СЂС‚Р° РјС–СЃС‚РёС‚СЊ СЂРѕР·РјС–С‰РµРЅС– РѕР±'С”РєС‚Рё, РІРѕСЂРѕРіРё СЃС‚РІРѕСЂСЋСЋС‚СЊСЃСЏ СЃРїР°РІРЅРµСЂРѕРј.
+        if (object->type == EnemyObject) continue;
+        file << names[object->type] << " " << object->position.x << " "
+            << object->position.y << " " << object->position.z << "\n";
+    }
+    file.close();
+    return !file.fail();
+}
+
+bool MapFile::Load(GameWorld& world) {
+    std::ifstream file("level.map");
+    if (!file.is_open()) return false;
+
+    struct Record {
+        int type;
+        Vector3 position;
+    };
+    std::vector<Record> records;
+    std::string line;
+    bool hasPlayer = false;
+    bool hasCamera = false;
+
+    // РЎРїРѕС‡Р°С‚РєСѓ С‡РёС‚Р°С”РјРѕ РІСЃСЋ РєР°СЂС‚Сѓ, С‰РѕР± РїРѕРјРёР»РєР° РЅРµ Р·РЅРёС‰РёР»Р° РїРѕС‚РѕС‡РЅРёР№ СЃРІС–С‚.
+    while (std::getline(file, line)) {
+        if (line.find_first_not_of(" \t\r") == std::string::npos) continue;
+        Record record{};
+        std::istringstream stream(line);
+        std::string name, extra;
+        if (!(stream >> name >> record.position.x >> record.position.y >> record.position.z))
+            return false;
+        if (stream >> extra) return false;
+        if (name == "SmallCube") record.type = SmallCube;
+        else if (name == "LargeCube") record.type = LargeCube;
+        else if (name == "PlayerSpawn") record.type = PlayerSpawn;
+        else if (name == "CameraSpawn") record.type = CameraSpawn;
+        else return false;
+        if (!std::isfinite(record.position.x) || !std::isfinite(record.position.y) ||
+            !std::isfinite(record.position.z)) return false;
+        if (record.type == PlayerSpawn) {
+            if (hasPlayer) return false;
+            hasPlayer = true;
+        }
+        if (record.type == CameraSpawn) {
+            if (hasCamera) return false;
+            hasCamera = true;
+        }
+        records.push_back(record);
+    }
+    if (file.bad()) return false;
+
+    world.Clear();
+    for (const Record& record : records) {
+        if (record.type == SmallCube)
+            world.AddObject(new StaticCube(record.position));
+        else if (record.type == LargeCube)
+            world.AddObject(new StaticCube(record.position, true));
+        else if (record.type == PlayerSpawn)
+            world.AddObject(new Target(record.position));
+        else if (record.type == CameraSpawn)
+            world.AddObject(new CameraMarker(record.position));
+    }
+    return true;
+}
+
+
+=== map_file.h ===
+#pragma once
+#include "game_world.h"
+
+class MapFile {
+public:
+    static bool Save(const GameWorld& world);
+    static bool Load(GameWorld& world);
+};
+
+
+=== player_camera.cpp ===
+#include "player_camera.h"
+#include "raymath.h"
+#include <cmath>
+
+PlayerCamera::PlayerCamera() {
+    camera.position = { 0.0f, 115.0f, 115.0f };
+    camera.target = { 0.0f, 1.0f, 0.0f };
+    camera.up = { 0.0f, 1.0f, 0.0f };
+    camera.fovy = 55.0f;
+    camera.projection = CAMERA_PERSPECTIVE;
+}
+
+void PlayerCamera::SetPosition(Vector3 position) {
+    camera.position = position;
+}
+
+void PlayerCamera::Update(float deltaTime, Vector3 targetPosition, bool allowMovement) {
+    Vector3 direction{};
+    if (allowMovement) {
+        if (IsKeyDown(KEY_W) || IsKeyDown(KEY_UP)) direction.z -= 1.0f;
+        if (IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN)) direction.z += 1.0f;
+        if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT)) direction.x -= 1.0f;
+        if (IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT)) direction.x += 1.0f;
+    }
+    Vector3 movement = Vector3Scale(Vector3Normalize(direction), 40.0f * deltaTime);
+    camera.position = Vector3Add(camera.position, movement);
+    camera.target = targetPosition;
+
+    // РљР°РјРµСЂР° Р·Р°РІР¶РґРё РґРёРІРёС‚СЊСЃСЏ РЅР° РіСЂР°РІС†СЏ, Р·РѕРєСЂРµРјР° РїС–СЃР»СЏ Р·РјС–РЅРё Р№РѕРіРѕ С‚РѕС‡РєРё СЃРїР°РІРЅСѓ.
+    if (Vector3Distance(camera.position, camera.target) < 0.01f)
+        camera.position.z += 0.1f;
+    camera.up = { 0.0f, 1.0f, 0.0f };
+    if (std::fabs(camera.position.x - camera.target.x) < 0.001f &&
+        std::fabs(camera.position.z - camera.target.z) < 0.001f)
+        camera.up = { 0.0f, 0.0f, -1.0f };
+}
+
+Camera3D PlayerCamera::GetCamera() const {
+    return camera;
+}
+
+
+=== player_camera.h ===
+#pragma once
+#include "raylib.h"
+
+class PlayerCamera {
+private:
+    Camera3D camera{};
+public:
+    PlayerCamera();
+    void SetPosition(Vector3 position);
+    void Update(float deltaTime, Vector3 targetPosition, bool allowMovement);
+    Camera3D GetCamera() const;
+};
+
+
+=== renderer.cpp ===
+#include "renderer.h"
+
+void Renderer::Draw(const std::vector<GameObject*>& objects, Camera3D camera, bool inEditor) {
+    visibleCount = 0;
+    culledCount = 0;
+    frustum.Update(camera);
+
+    BeginMode3D(camera);
+    for (GameObject* object : objects) {
+        if (!object->active) continue;
+        if (object->type == CameraSpawn && !inEditor) continue;
+
+        if (frustum.IsVisible(object->GetBounds())) {
+            object->Draw();
+            ++visibleCount;
+        }
+        else {
+            ++culledCount;
+        }
+    }
+    EndMode3D();
+}
+
+void Renderer::DrawStatistics() const {
+    DrawText(TextFormat("Visible: %d   Culled: %d", visibleCount, culledCount),
+        15, 170, 20, RAYWHITE);
+}
+
+
+=== renderer.h ===
+#pragma once
+#include "frustum.h"
+#include "game_object.h"
+#include <vector>
+
+class Renderer {
+private:
+    Frustum frustum;
+    int visibleCount = 0;
+    int culledCount = 0;
+public:
+    void Draw(const std::vector<GameObject*>& objects, Camera3D camera, bool inEditor);
+    void DrawStatistics() const;
+};
+
+
+=== scope_marker.cpp ===
+#include "scope_marker.h"
+#include "timer.h"
+#include "raylib.h"
+
+std::vector<MarkerData> ScopeMarker::markers;
+std::vector<MarkerData> ScopeMarker::previousMarkers;
+int ScopeMarker::depth = 0;
+
+ScopeMarker::ScopeMarker(const std::string& name, const std::string& category) {
+    startTime = Timer::NowMilliseconds();
+    index = markers.size();
+
+    MarkerData data;
+    data.name = name;
+    data.category = category;
+    data.depth = depth;
+    markers.push_back(data);
+    ++depth;
+}
+
+ScopeMarker::~ScopeMarker() {
+    markers[index].milliseconds = Timer::NowMilliseconds() - startTime;
+    --depth;
+}
+
+void ScopeMarker::BeginFrame() {
+    previousMarkers = markers;
+    markers.clear();
+    depth = 0;
+}
+
+void ScopeMarker::DrawMarkers() {
+    DrawRectangle(10, 10, 400, 155, { 20, 20, 20, 220 });
+    DrawText("Profiler", 20, 20, 18, SKYBLUE);
+    DrawText("Block", 20, 50, 16, GRAY);
+    DrawText("Category", 210, 50, 16, GRAY);
+    DrawText("ms", 330, 50, 16, GRAY);
+
+    int y = 75;
+    for (const MarkerData& marker : previousMarkers) {
+        DrawText(marker.name.c_str(), 20 + marker.depth * 15, y, 16, RAYWHITE);
+        DrawText(marker.category.c_str(), 210, y, 16, RAYWHITE);
+        DrawText(TextFormat("%.3f", marker.milliseconds), 330, y, 16, GREEN);
+        y += 22;
+    }
+}
+
+
+=== scope_marker.h ===
+#pragma once
+#include <cstddef>
+#include <string>
+#include <vector>
+
+struct MarkerData {
+    std::string name;
+    std::string category;
+    double milliseconds = 0.0;
+    int depth = 0;
+};
+
+class ScopeMarker {
+private:
+    size_t index;
+    double startTime;
+    static std::vector<MarkerData> markers;
+    static std::vector<MarkerData> previousMarkers;
+    static int depth;
+public:
+    ScopeMarker(const std::string& name, const std::string& category);
+    ~ScopeMarker();
+
+    ScopeMarker(const ScopeMarker&) = delete;
+    ScopeMarker& operator=(const ScopeMarker&) = delete;
+
+    static void BeginFrame();
+    static void DrawMarkers();
+};
+
+
+=== static_cube.cpp ===
+#include "static_cube.h"
+
+StaticCube::StaticCube(Vector3 position, bool large) {
+    this->position = position;
+    size = { 1.0f, 1.0f, 1.0f };
+    type = SmallCube;
+    if (large) {
+        // РЈ raylib Y вЂ” РІРёСЃРѕС‚Р°, С‚РѕРјСѓ РїР»РёС‚Р° 10 x 10 x 1 РјР°С” СЂРѕР·РјС–СЂРё X=10, Y=1, Z=10.
+        size = { 10.0f, 1.0f, 10.0f };
+        type = LargeCube;
+    }
+}
+
+void StaticCube::Draw() const {
+    DrawCube(position, size.x, size.y, size.z, GRAY);
+    DrawCubeWires(position, size.x, size.y, size.z, DARKGRAY);
+}
+
+
+=== static_cube.h ===
+#pragma once
+#include "game_object.h"
+
+class StaticCube : public GameObject {
+public:
+    StaticCube(Vector3 position, bool large = false);
+    void Draw() const override;
+};
+
+
+=== target.cpp ===
+#include "target.h"
+
+Target::Target(Vector3 position) {
+    this->position = position;
+    size = { 1.0f, 2.0f, 1.0f };
+    type = PlayerSpawn;
+}
+
+void Target::Draw() const {
+    DrawCube(position, size.x, size.y, size.z, GREEN);
+    DrawCubeWires(position, size.x, size.y, size.z, DARKGREEN);
+}
+
+
+=== target.h ===
+#pragma once
+#include "game_object.h"
+
+class Target : public GameObject {
+public:
+    Target(Vector3 position);
+    void Draw() const override;
+};
+
+
+=== timer.cpp ===
+#include "timer.h"
+
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+
+double Timer::NowMilliseconds() {
+    LARGE_INTEGER frequency;
+    LARGE_INTEGER counter;
+    QueryPerformanceFrequency(&frequency);
+    QueryPerformanceCounter(&counter);
+
+    return static_cast<double>(counter.QuadPart) * 1000.0 / frequency.QuadPart;
+}
+
+
+=== timer.h ===
+#pragma once
+
+class Timer {
+public:
+    static double NowMilliseconds();
+};
+
+
+=== config.txt ===
+spawn_interval 1.5
+min_enemy_speed 5.0
+max_enemy_speed 15.0
+max_enemies 30
+log_show_time 5.0
+
+
+=== level.map ===
+LargeCube -45 -0.5 -45
+LargeCube -45 -0.5 -35
+LargeCube -45 -0.5 -25
+LargeCube -45 -0.5 -15
+LargeCube -45 -0.5 -5
+LargeCube -45 -0.5 5
+LargeCube -45 -0.5 15
+LargeCube -45 -0.5 25
+LargeCube -45 -0.5 35
+LargeCube -45 -0.5 45
+LargeCube -35 -0.5 -45
+LargeCube -35 -0.5 -35
+LargeCube -35 -0.5 -25
+LargeCube -35 -0.5 -15
+LargeCube -35 -0.5 -5
+LargeCube -35 -0.5 5
+LargeCube -35 -0.5 15
+LargeCube -35 -0.5 25
+LargeCube -35 -0.5 35
+LargeCube -35 -0.5 45
+LargeCube -25 -0.5 -45
+LargeCube -25 -0.5 -35
+LargeCube -25 -0.5 -25
+LargeCube -25 -0.5 -15
+LargeCube -25 -0.5 -5
+LargeCube -25 -0.5 5
+LargeCube -25 -0.5 15
+LargeCube -25 -0.5 25
+LargeCube -25 -0.5 35
+LargeCube -25 -0.5 45
+LargeCube -15 -0.5 -45
+LargeCube -15 -0.5 -35
+LargeCube -15 -0.5 -25
+LargeCube -15 -0.5 -15
+LargeCube -15 -0.5 -5
+LargeCube -15 -0.5 5
+LargeCube -15 -0.5 15
+LargeCube -15 -0.5 25
+LargeCube -15 -0.5 35
+LargeCube -15 -0.5 45
+LargeCube -5 -0.5 -45
+LargeCube -5 -0.5 -35
+LargeCube -5 -0.5 -25
+LargeCube -5 -0.5 -15
+LargeCube -5 -0.5 -5
+LargeCube -5 -0.5 5
+LargeCube -5 -0.5 15
+LargeCube -5 -0.5 25
+LargeCube -5 -0.5 35
+LargeCube -5 -0.5 45
+LargeCube 5 -0.5 -45
+LargeCube 5 -0.5 -35
+LargeCube 5 -0.5 -25
+LargeCube 5 -0.5 -15
+LargeCube 5 -0.5 -5
+LargeCube 5 -0.5 5
+LargeCube 5 -0.5 15
+LargeCube 5 -0.5 25
+LargeCube 5 -0.5 35
+LargeCube 5 -0.5 45
+LargeCube 15 -0.5 -45
+LargeCube 15 -0.5 -35
+LargeCube 15 -0.5 -25
+LargeCube 15 -0.5 -15
+LargeCube 15 -0.5 -5
+LargeCube 15 -0.5 5
+LargeCube 15 -0.5 15
+LargeCube 15 -0.5 25
+LargeCube 15 -0.5 35
+LargeCube 15 -0.5 45
+LargeCube 25 -0.5 -45
+LargeCube 25 -0.5 -35
+LargeCube 25 -0.5 -25
+LargeCube 25 -0.5 -15
+LargeCube 25 -0.5 -5
+LargeCube 25 -0.5 5
+LargeCube 25 -0.5 15
+LargeCube 25 -0.5 25
+LargeCube 25 -0.5 35
+LargeCube 25 -0.5 45
+LargeCube 35 -0.5 -45
+LargeCube 35 -0.5 -35
+LargeCube 35 -0.5 -25
+LargeCube 35 -0.5 -15
+LargeCube 35 -0.5 -5
+LargeCube 35 -0.5 5
+LargeCube 35 -0.5 15
+LargeCube 35 -0.5 25
+LargeCube 35 -0.5 35
+LargeCube 35 -0.5 45
+LargeCube 45 -0.5 -45
+LargeCube 45 -0.5 -35
+LargeCube 45 -0.5 -25
+LargeCube 45 -0.5 -15
+LargeCube 45 -0.5 -5
+LargeCube 45 -0.5 5
+LargeCube 45 -0.5 15
+LargeCube 45 -0.5 25
+LargeCube 45 -0.5 35
+LargeCube 45 -0.5 45
+PlayerSpawn 0 1 0
+CameraSpawn 0 115 115
+SmallCube 49.5 0.5 48.5
+SmallCube 49.5 0.5 49.5
+SmallCube 48.5 0.5 49.5
+SmallCube 49.5 1.5 49.5
+SmallCube -49.5 0.5 48.5
+SmallCube -49.5 0.5 49.5
+SmallCube -48.5 0.5 49.5
+SmallCube -49.5 1.5 49.5

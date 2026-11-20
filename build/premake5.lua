@@ -197,8 +197,13 @@ if (downloadRaylib) then
         }
         
         files {"../src/**.c", "../src/**.cpp", "../src/**.h", "../src/**.hpp"}
-        files {"../config.txt", "../README.md"}
-        postbuildcommands { '{COPYFILE} "%{wks.location}/config.txt" "%{cfg.targetdir}/config.txt"' }
+        files {"../config.txt", "../level.map"}
+        postbuildcommands {
+            '{COPYFILE} "%{wks.location}/config.txt" "%{cfg.targetdir}/config.txt"',
+            '{MKDIR} "%{cfg.targetdir}/resources"',
+            '{COPYFILE} "%{wks.location}/resources/the_infected_knight.glb" "%{cfg.targetdir}/resources/the_infected_knight.glb"',
+            '{COPYDIR} "%{wks.location}/resources/the_infected_knight_textures" "%{cfg.targetdir}/resources/the_infected_knight_textures"'
+        }
         
         filter {"system:windows", "action:vs*"}
             files {"../src/*.rc", "../src/*.ico"}
@@ -248,6 +253,7 @@ if (downloadRaylib) then
 
     project "raylib"
         kind "StaticLib"
+        defines { "SUPPORT_FILEFORMAT_JPG=1" }
     
         platform_defines()
 

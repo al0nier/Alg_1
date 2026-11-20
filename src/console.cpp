@@ -31,8 +31,7 @@ void Console::ExecuteCommand(const std::string& command, GameSettings& settings)
             "min_enemy_speed <number>\n"
             "max_enemy_speed <number>\n"
             "max_enemies <integer>\n"
-            "log_show_time <seconds>\n"
-            "Use positive values. Minimum speed must not exceed maximum.";
+            "log_show_time <seconds>\n";
     }
     else if (name == "ReloadConfig" && value.empty()) {
         ReloadConfig(settings);

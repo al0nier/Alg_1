@@ -1,0 +1,37 @@
+#pragma once
+#include "game_object.h"
+#include "enemy_system.h"
+#include "renderer.h"
+#include <list>
+#include <vector>
+
+class GameWorld {
+private:
+    std::vector<GameObject*> objects;
+    std::list<DynamicObject*> dynamicObjects;
+    GameObject* target = nullptr;
+    GameObject* cameraMarker = nullptr;
+    EnemySystem enemySystem;
+    Renderer renderer;
+    bool ready;
+
+public:
+    GameWorld();
+    ~GameWorld();
+    GameWorld(const GameWorld&) = delete;
+    GameWorld& operator=(const GameWorld&) = delete;
+
+    bool IsReady() const;
+    void CreateDefaultLevel();
+    void Clear();
+    void AddObject(GameObject* object);
+    void RemoveObject(GameObject* object);
+    void Update(float deltaTime, const GameSettings& settings);
+    void Draw(Camera3D camera, bool inEditor);
+    void DrawStatistics() const;
+
+    const std::vector<GameObject*>& GetObjects() const;
+    GameObject* GetTarget() const;
+    GameObject* GetCameraMarker() const;
+    int GetEnemyCount() const;
+};

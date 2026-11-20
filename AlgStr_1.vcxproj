@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|x64">
@@ -162,7 +162,10 @@
       <AdditionalLibraryDirectories>bin\Debug;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Command>copy /B /Y "$(SolutionDir)\config.txt" "bin\Debug\config.txt"</Command>
+      <Command>copy /B /Y "$(SolutionDir)\config.txt" "bin\Debug\config.txt"
+if not exist "$(TargetDir)resources" mkdir "$(TargetDir)resources"
+copy /B /Y "$(ProjectDir)resources\the_infected_knight.glb" "$(TargetDir)resources\the_infected_knight.glb"
+xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDir)resources\the_infected_knight_textures"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -189,7 +192,10 @@
       <AdditionalLibraryDirectories>bin\Debug;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Command>copy /B /Y "$(SolutionDir)\config.txt" "bin\Debug\config.txt"</Command>
+      <Command>copy /B /Y "$(SolutionDir)\config.txt" "bin\Debug\config.txt"
+if not exist "$(TargetDir)resources" mkdir "$(TargetDir)resources"
+copy /B /Y "$(ProjectDir)resources\the_infected_knight.glb" "$(TargetDir)resources\the_infected_knight.glb"
+xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDir)resources\the_infected_knight_textures"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">
@@ -216,7 +222,10 @@
       <AdditionalLibraryDirectories>bin\Debug;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Command>copy /B /Y "$(SolutionDir)\config.txt" "bin\Debug\config.txt"</Command>
+      <Command>copy /B /Y "$(SolutionDir)\config.txt" "bin\Debug\config.txt"
+if not exist "$(TargetDir)resources" mkdir "$(TargetDir)resources"
+copy /B /Y "$(ProjectDir)resources\the_infected_knight.glb" "$(TargetDir)resources\the_infected_knight.glb"
+xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDir)resources\the_infected_knight_textures"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -249,7 +258,10 @@
       <EntryPointSymbol>mainCRTStartup</EntryPointSymbol>
     </Link>
     <PostBuildEvent>
-      <Command>copy /B /Y "$(SolutionDir)\config.txt" "bin\Release\config.txt"</Command>
+      <Command>copy /B /Y "$(SolutionDir)\config.txt" "bin\Release\config.txt"
+if not exist "$(TargetDir)resources" mkdir "$(TargetDir)resources"
+copy /B /Y "$(ProjectDir)resources\the_infected_knight.glb" "$(TargetDir)resources\the_infected_knight.glb"
+xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDir)resources\the_infected_knight_textures"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -282,7 +294,10 @@
       <EntryPointSymbol>mainCRTStartup</EntryPointSymbol>
     </Link>
     <PostBuildEvent>
-      <Command>copy /B /Y "$(SolutionDir)\config.txt" "bin\Release\config.txt"</Command>
+      <Command>copy /B /Y "$(SolutionDir)\config.txt" "bin\Release\config.txt"
+if not exist "$(TargetDir)resources" mkdir "$(TargetDir)resources"
+copy /B /Y "$(ProjectDir)resources\the_infected_knight.glb" "$(TargetDir)resources\the_infected_knight.glb"
+xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDir)resources\the_infected_knight_textures"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">
@@ -315,7 +330,10 @@
       <EntryPointSymbol>mainCRTStartup</EntryPointSymbol>
     </Link>
     <PostBuildEvent>
-      <Command>copy /B /Y "$(SolutionDir)\config.txt" "bin\Release\config.txt"</Command>
+      <Command>copy /B /Y "$(SolutionDir)\config.txt" "bin\Release\config.txt"
+if not exist "$(TargetDir)resources" mkdir "$(TargetDir)resources"
+copy /B /Y "$(ProjectDir)resources\the_infected_knight.glb" "$(TargetDir)resources\the_infected_knight.glb"
+xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDir)resources\the_infected_knight_textures"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -345,18 +363,59 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="config.txt" />
+    <None Include="resources\the_infected_knight.glb" />
     <None Include="src\icon.ico" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="src\application.rc" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="resources\wabbit_alpha.png" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="raylib.vcxproj">
       <Project>{8898EA18-743A-15EF-5DF5-284349369C3F}</Project>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\camera_marker.h" />
+    <ClCompile Include="src\camera_marker.cpp" />
+    <ClInclude Include="src\editor.h" />
+    <ClCompile Include="src\editor.cpp" />
+    <ClInclude Include="src\frustum.h" />
+    <ClCompile Include="src\frustum.cpp" />
+    <ClInclude Include="src\game_object.h" />
+    <ClCompile Include="src\game_object.cpp" />
+    <ClInclude Include="src\game_world.h" />
+    <ClCompile Include="src\game_world.cpp" />
+    <ClInclude Include="src\map_file.h" />
+    <ClCompile Include="src\map_file.cpp" />
+    <ClInclude Include="src\renderer.h" />
+    <ClCompile Include="src\renderer.cpp" />
+    <None Include="level.map" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="..\..\..\Downloads\the_infected_knight_textures\README.txt" />
+    <Text Include="resources\the_infected_knight_textures\README.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\armor_diffuse.jpg" />
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\armor_normal.png" />
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\armor_occlusion.png" />
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\armor_specular_glossiness.png" />
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\arms_boots_diffuse.jpg" />
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\arms_boots_normal.png" />
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\arms_boots_occlusion.png" />
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\arms_boots_specular_glossiness.png" />
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\body_diffuse.jpg" />
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\body_normal.png" />
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\body_occlusion.png" />
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\body_specular_glossiness.png" />
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\head_diffuse.jpg" />
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\head_normal.png" />
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\head_occlusion.png" />
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\head_specular_glossiness.png" />
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\virus_knife_diffuse.jpg" />
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\virus_knife_normal.png" />
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\virus_knife_occlusion.png" />
+    <Image Include="..\..\..\Downloads\the_infected_knight_textures\textures\virus_knife_specular_glossiness.png" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
