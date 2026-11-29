@@ -1,40 +1,42 @@
 #include "map_file.h"
-#include "static_cube.h"
-#include "target.h"
-#include "camera_marker.h"
 #include <cmath>
 #include <fstream>
 #include <iomanip>
 #include <sstream>
 #include <vector>
 
-bool MapFile::Save(const GameWorld& world) {
-    std::ofstream file("level.map");
+bool MapFile::Save(const GameWorld& world, const char* path) {
+    std::ofstream file(path);
     if (!file.is_open()) return false;
     file << std::setprecision(9);
-    const char* names[] = { "", "SmallCube", "LargeCube", "PlayerSpawn", "CameraSpawn" };
+    const char* names[] = { "", "SmallCube", "LargeCube", "PlayerSpawn", "CameraSpawn", "",
+        "BowlingLane", "BowlingBall", "BowlingPin" };
 
     for (GameObject* object : world.GetObjects()) {
         if (object->type == EnemyObject) continue;
         file << names[object->type] << " " << object->position.x << " "
-            << object->position.y << " " << object->position.z << "\n";
+            << object->position.y << " " << object->position.z;
+        if (object->type == BowlingBall) file << " " << object->size.x;
+        file << "\n";
     }
     file.close();
     return !file.fail();
 }
 
-bool MapFile::Load(GameWorld& world) {
-    std::ifstream file("level.map");
+bool MapFile::Load(GameWorld& world, const char* path) {
+    std::ifstream file(path);
     if (!file.is_open()) return false;
 
     struct Record {
-        int type;
+        ObjectType type;
+        float diameter = 1;
         Vector3 position;
     };
     std::vector<Record> records;
     std::string line;
     bool hasPlayer = false;
     bool hasCamera = false;
+    bool hasBall = false;
 
     while (std::getline(file, line)) {
         if (line.find_first_not_of(" \t\r") == std::string::npos) continue;
@@ -43,7 +45,6 @@ bool MapFile::Load(GameWorld& world) {
         std::string name, extra;
         if (!(stream >> name >> record.position.x >> record.position.y >> record.position.z))
             return false;
-        if (stream >> extra) return false;
 
         if (name == "SmallCube")
             record.type = SmallCube;
@@ -53,7 +54,16 @@ bool MapFile::Load(GameWorld& world) {
             record.type = PlayerSpawn;
         else if (name == "CameraSpawn") 
             record.type = CameraSpawn;
+        else if (name == "BowlingLane") record.type = BowlingLane;
+        else if (name == "BowlingPin") record.type = BowlingPin;
+        else if (name == "BowlingBall") {
+            record.type = BowlingBall;
+            if (hasBall || !(stream >> record.diameter) ||
+                !std::isfinite(record.diameter) || record.diameter <= 0) return false;
+            hasBall = true;
+        }
         else return false;
+        if (stream >> extra) return false;
 
         if (!std::isfinite(record.position.x) || !std::isfinite(record.position.y) ||
             !std::isfinite(record.position.z)) return false;
@@ -71,14 +81,7 @@ bool MapFile::Load(GameWorld& world) {
 
     world.Clear();
     for (const Record& record : records) {
-        if (record.type == SmallCube)
-            world.AddObject(new StaticCube(record.position));
-        else if (record.type == LargeCube)
-            world.AddObject(new StaticCube(record.position, true));
-        else if (record.type == PlayerSpawn)
-            world.AddObject(new Target(record.position));
-        else if (record.type == CameraSpawn)
-            world.AddObject(new CameraMarker(record.position));
+        world.PlaceObject(record.type, record.position, record.diameter);
     }
     return true;
 }

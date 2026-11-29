@@ -3,6 +3,6 @@
 
 class MapFile {
 public:
-    static bool Save(const GameWorld& world);
-    static bool Load(GameWorld& world);
+    static bool Save(const GameWorld& world, const char* path = "level.map");
+    static bool Load(GameWorld& world, const char* path = "level.map");
 };

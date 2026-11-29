@@ -197,7 +197,7 @@ if (downloadRaylib) then
         }
         
         files {"../src/**.c", "../src/**.cpp", "../src/**.h", "../src/**.hpp"}
-        files {"../config.txt", "../level.map"}
+        files {"../config.txt", "../level.map", "../bowling10.map", "../bowling100.map"}
         postbuildcommands {
             '{COPYFILE} "%{wks.location}/config.txt" "%{cfg.targetdir}/config.txt"',
             '{MKDIR} "%{cfg.targetdir}/resources"',
@@ -205,6 +205,12 @@ if (downloadRaylib) then
             '{COPYDIR} "%{wks.location}/resources/the_infected_knight_textures" "%{cfg.targetdir}/resources/the_infected_knight_textures"'
         }
         
+        filter "system:windows"
+            for _, map in ipairs({"bowling10.map", "bowling100.map"}) do
+                postbuildcommands { 'if not exist "%{cfg.targetdir}/' .. map .. '" copy /B "%{wks.location}/' .. map .. '" "%{cfg.targetdir}/' .. map .. '"' }
+            end
+        filter "system:not windows"
+            postbuildcommands { 'cp -n "%{wks.location}"/bowling*.map "%{cfg.targetdir}/"' }
         filter {"system:windows", "action:vs*"}
             files {"../src/*.rc", "../src/*.ico"}
             files {"../resources/**"}

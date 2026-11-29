@@ -1,6 +1,6 @@
 #pragma once
 #include "frustum.h"
-#include "game_object.h"
+#include "spatial_grid.h"
 #include <vector>
 
 class Renderer {
@@ -9,6 +9,6 @@ private:
     int visibleCount = 0;
     int culledCount = 0;
 public:
-    void Draw(const std::vector<GameObject*>& objects, Camera3D camera, bool inEditor);
+    void Draw(const SpatialGrid& grid, Camera3D camera, bool inEditor);
     void DrawStatistics() const;
 };

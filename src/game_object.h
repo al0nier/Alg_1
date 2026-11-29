@@ -6,7 +6,8 @@ enum ObjectType {
     LargeCube = 2,
     PlayerSpawn = 3,
     CameraSpawn = 4,
-    EnemyObject = 5
+    EnemyObject = 5,
+    BowlingLane, BowlingBall, BowlingPin
 };
 
 class GameObject {
@@ -16,6 +17,7 @@ public:
     ObjectType type = SmallCube;
     bool active = true;
 
+    static Vector3 Dimensions(ObjectType kind, float ballDiameter = 1);
     virtual ~GameObject();
     virtual void Draw() const = 0;
     virtual BoundingBox GetBounds() const;

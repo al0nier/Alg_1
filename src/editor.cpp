@@ -1,21 +1,22 @@
 #include "editor.h"
-#include "static_cube.h"
-#include "target.h"
-#include "camera_marker.h"
 #include "raymath.h"
 #include <cmath>
 #include <cfloat>
 
-Editor::Editor() {
-    camera.position = { 60.0f, 100.0f, 120.0f };
-    camera.target = { 0.0f, 0.0f, 0.0f };
-    camera.up = { 0.0f, 1.0f, 0.0f };
-    camera.fovy = 55.0f;
-    camera.projection = CAMERA_PERSPECTIVE;
+const Editor::Tool Editor::tools[6] = {
+    { SmallCube, "Cube" }, { LargeCube, "Slab" },
+    { PlayerSpawn, "Player spawn" }, { CameraSpawn, "Camera spawn" },
+    { BowlingPin, "Pin" }, { BowlingBall, "Ball" }
+};
+
+void Editor::Open(Camera3D sceneCamera) {
+    camera = sceneCamera;
+    camera.up = { 0, 1, 0 };
+    hasPreview = false;
 
     Vector3 forward = Vector3Normalize(Vector3Subtract(camera.target, camera.position));
     yaw = std::atan2(forward.z, forward.x);
-    pitch = std::asin(forward.y);
+    pitch = Clamp(std::asin(Clamp(forward.y, -1, 1)), -89 * DEG2RAD, 89 * DEG2RAD);
 }
 
 Editor::~Editor() {
@@ -36,6 +37,8 @@ GameObject* Editor::PickObject(Ray ray, const GameWorld& world, RayCollision& co
     for (GameObject* object : world.GetObjects()) {
         if (!object->active) continue;
         RayCollision hit = GetRayCollisionBox(ray, object->GetBounds());
+        if (object->type == BowlingBall)
+            hit = GetRayCollisionSphere(ray, object->position, object->size.x / 2);
         if (hit.hit && hit.distance >= 0 && hit.distance < collision.distance) {
             collision = hit;
             nearest = object;
@@ -45,6 +48,7 @@ GameObject* Editor::PickObject(Ray ray, const GameWorld& world, RayCollision& co
 }
 
 bool Editor::FindPosition(Ray ray, const GameWorld& world, Vector3& position) const {
+    ObjectType selectedType = tools[selected].type;
     if (selectedType == CameraSpawn) {
         position = Vector3Add(ray.position, Vector3Scale(ray.direction, placementDistance));
         position.x = std::round(position.x);
@@ -69,6 +73,7 @@ bool Editor::FindPosition(Ray ray, const GameWorld& world, Vector3& position) co
         std::fabs(collision.normal.z) * previewSize.z / 2;
     position = Vector3Add(collision.point, Vector3Scale(collision.normal, offset));
 
+    if (selectedType == BowlingBall || selectedType == BowlingPin) return true;
     if (selectedType == LargeCube) {
         position.x = std::round(position.x);
         position.z = std::round(position.z);
@@ -83,7 +88,7 @@ bool Editor::FindPosition(Ray ray, const GameWorld& world, Vector3& position) co
     return true;
 }
 
-void Editor::Update(float deltaTime, GameWorld& world) {
+void Editor::Update(float deltaTime, GameWorld& world, float ballDiameter) {
     if (IsMouseButtonDown(MOUSE_BUTTON_MIDDLE)) {
         if (!mouseLook) {
             DisableCursor();
@@ -118,13 +123,12 @@ void Editor::Update(float deltaTime, GameWorld& world) {
     camera.position = Vector3Add(camera.position, movement);
     camera.target = Vector3Add(camera.position, forward);
 
-    if (IsKeyPressed(KEY_ONE)) selectedType = SmallCube;
-    if (IsKeyPressed(KEY_TWO)) selectedType = LargeCube;
-    if (IsKeyPressed(KEY_THREE)) selectedType = PlayerSpawn;
-    if (IsKeyPressed(KEY_FOUR)) selectedType = CameraSpawn;
-    previewSize = { 1.0f, 1.0f, 1.0f };
-    if (selectedType == LargeCube) previewSize = { 10.0f, 1.0f, 10.0f };
-    if (selectedType == PlayerSpawn) previewSize = { 1.0f, 2.0f, 1.0f };
+    const int keys[] = { KEY_ONE, KEY_TWO, KEY_THREE, KEY_FOUR, KEY_FIVE, KEY_SIX };
+    for (int i = 0; i < 6; ++i) {
+        if (IsKeyPressed(keys[i])) selected = i;
+    }
+    ObjectType selectedType = tools[selected].type;
+    previewSize = GameObject::Dimensions(selectedType, ballDiameter);
 
     if (mouseLook) {
         hasPreview = false;
@@ -139,19 +143,12 @@ void Editor::Update(float deltaTime, GameWorld& world) {
     if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
         RayCollision collision{};
         GameObject* object = PickObject(ray, world, collision);
-        if (object != nullptr) world.RemoveObject(object);
+        if (object && object->type != BowlingLane) world.RemoveObject(object);
     }
 
     hasPreview = FindPosition(ray, world, previewPosition);
     if (hasPreview && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-        if (selectedType == SmallCube)
-            world.AddObject(new StaticCube(previewPosition));
-        else if (selectedType == LargeCube)
-            world.AddObject(new StaticCube(previewPosition, true));
-        else if (selectedType == PlayerSpawn)
-            world.AddObject(new Target(previewPosition));
-        else if (selectedType == CameraSpawn)
-            world.AddObject(new CameraMarker(previewPosition));
+        world.PlaceObject(selectedType, previewPosition, ballDiameter);
     }
 }
 
@@ -162,20 +159,22 @@ Camera3D Editor::GetCamera() const {
 void Editor::DrawPreview() const {
     if (!hasPreview) return;
     BeginMode3D(camera);
-    DrawCubeWires(previewPosition, previewSize.x, previewSize.y,
-        previewSize.z, YELLOW);
+    if (tools[selected].type == BowlingBall)
+        DrawSphereWires(previewPosition, previewSize.x / 2, 8, 12, YELLOW);
+    else DrawCubeWiresV(previewPosition, previewSize, YELLOW);
     EndMode3D();
 }
 
 void Editor::DrawHelp() const {
-    const char* names[] = { "Cube 1x1x1", "Slab 10x10x1", "Player spawn", "Camera spawn" };
-    DrawText(TextFormat("EDITOR | Selected %d: %s | Simulation paused", selectedType, names[selectedType - 1]),
+    DrawText(TextFormat("EDITOR | %s | Paused | 1: %s | 2: %s | 3: %s | 4: %s | 5: %s | 6: %s",
+        tools[selected].label, tools[0].label, tools[1].label, tools[2].label, tools[3].label,
+        tools[4].label, tools[5].label),
         15, GetScreenHeight() - 105, 18, YELLOW);
-    if (selectedType == CameraSpawn) {
+    if (tools[selected].type == CameraSpawn) {
         DrawText(TextFormat("Wheel: camera placement distance %.0f | Position: %.0f %.0f %.0f",
             placementDistance, previewPosition.x, previewPosition.y, previewPosition.z),
             15, GetScreenHeight() - 80, 18, YELLOW);
     }
-    DrawText("1-4: select | LMB: add | RMB: delete | Hold MMB: look | WASD: fly | Q/E: height",
+    DrawText("LMB: place | RMB: delete | Hold MMB: look | WASD: fly | Q/E: height",
         15, GetScreenHeight() - 55, 18, RAYWHITE);
 }

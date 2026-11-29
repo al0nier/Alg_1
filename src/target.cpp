@@ -2,8 +2,8 @@
 
 Target::Target(Vector3 position) {
     this->position = position;
-    size = { 1.0f, 2.0f, 1.0f };
     type = PlayerSpawn;
+    size = Dimensions(type);
 }
 
 void Target::Draw() const {

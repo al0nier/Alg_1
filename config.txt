@@ -3,3 +3,11 @@ min_enemy_speed 5.0
 max_enemy_speed 15.0
 max_enemies 30
 log_show_time 5.0
+gravity 9.81
+ball_mass 5
+pin_mass 1
+restitution 0.3
+drag 0.18
+shot_impulse 90
+solver_iterations 6
+physics_hz 120

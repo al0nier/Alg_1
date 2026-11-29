@@ -10,6 +10,14 @@ namespace Defaults {
 }
 
 struct GameSettings {
+    float gravity = 9.81f;
+    float ballMass = 5;
+    float pinMass = 1;
+    float restitution = 0.3f;
+    float drag = 0.18f;
+    float shotImpulse = 90;
+    int solverIterations = 6;
+    int physicsHz = 120;
     float spawnInterval = Defaults::SpawnInterval;
     float minEnemySpeed = Defaults::MinEnemySpeed;
     float maxEnemySpeed = Defaults::MaxEnemySpeed;

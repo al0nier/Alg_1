@@ -31,7 +31,10 @@ void Console::ExecuteCommand(const std::string& command, GameSettings& settings)
             "min_enemy_speed <number>\n"
             "max_enemy_speed <number>\n"
             "max_enemies <integer>\n"
-            "log_show_time <seconds>\n";
+            "log_show_time <seconds>\n"
+            "gravity 0..100 | drag 0..10 | restitution 0..1\n"
+            "ball_mass / pin_mass 0.1..100 | shot_impulse (0..1000]\n"
+            "solver_iterations 1..32 | physics_hz 60..480";
     }
     else if (name == "ReloadConfig" && value.empty()) {
         ReloadConfig(settings);

@@ -1,0 +1,2597 @@
+﻿
+
+=== README.txt ===
+Extracted from the_infected_knight.glb
+
+Five materials, four textures each. Material order in GLB:
+0 head / face
+1 armor
+2 arms / boots
+3 body
+4 virus / knife
+
+Raylib direct support: LoadModel() can load the mesh, but this file uses KHR_materials_pbrSpecularGlossiness. The built-in GLTF loader does not assign diffuse images from that workflow automatically. Attach each *_diffuse.jpg to a model material's MATERIAL_MAP_ALBEDO slot manually. In raylib's GLTF loader, the model material array typically has a default material at index 0, with the GLB's five materials at indices 1..5.
+
+Normal / occlusion / specular_glossiness require compatible shaders and/or PBR conversion; simply attaching maps will not enable all visual effects with the default shader.
+
+
+=== bowling10.map ===
+LargeCube -5 -0.5 -20
+LargeCube 5 -0.5 -20
+LargeCube -5 -0.5 -10
+LargeCube 5 -0.5 -10
+LargeCube -5 -0.5 0
+LargeCube 5 -0.5 0
+LargeCube -5 -0.5 10
+LargeCube 5 -0.5 10
+LargeCube -5 -0.5 20
+LargeCube 5 -0.5 20
+BowlingBall 0 0.5 14 1
+BowlingPin 0 0.9 -5.15
+BowlingPin -0.575 0.9 -6.3
+BowlingPin 0.575 0.9 -6.3
+BowlingPin -1.15 0.9 -7.45
+BowlingPin 0 0.9 -7.45
+BowlingPin 1.15 0.9 -7.45
+BowlingPin -1.725 0.9 -8.6
+BowlingPin -0.575 0.9 -8.6
+BowlingPin 0.575 0.9 -8.6
+BowlingPin 1.725 0.9 -8.6
+
+
+=== bowling100.map ===
+LargeCube -5 -0.5 -20
+LargeCube 5 -0.5 -20
+LargeCube -5 -0.5 -10
+LargeCube 5 -0.5 -10
+LargeCube -5 -0.5 0
+LargeCube 5 -0.5 0
+LargeCube -5 -0.5 10
+LargeCube 5 -0.5 10
+LargeCube -5 -0.5 20
+LargeCube 5 -0.5 20
+BowlingBall 0 1.5 14 3
+BowlingPin 0 0.9 -5.15
+BowlingPin -0.575 0.9 -6.3
+BowlingPin 0.575 0.9 -6.3
+BowlingPin -1.15 0.9 -7.45
+BowlingPin 0 0.9 -7.45
+BowlingPin 1.15 0.9 -7.45
+BowlingPin -1.725 0.9 -8.6
+BowlingPin -0.575 0.9 -8.6
+BowlingPin 0.575 0.9 -8.6
+BowlingPin 1.725 0.9 -8.6
+BowlingPin -2.3 0.9 -9.75
+BowlingPin -1.15 0.9 -9.75
+BowlingPin 0 0.9 -9.75
+BowlingPin 1.15 0.9 -9.75
+BowlingPin 2.3 0.9 -9.75
+BowlingPin -2.875 0.9 -10.9
+BowlingPin -1.725 0.9 -10.9
+BowlingPin -0.575 0.9 -10.9
+BowlingPin 0.575 0.9 -10.9
+BowlingPin 1.725 0.9 -10.9
+BowlingPin 2.875 0.9 -10.9
+BowlingPin -3.45 0.9 -12.05
+BowlingPin -2.3 0.9 -12.05
+BowlingPin -1.15 0.9 -12.05
+BowlingPin 0 0.9 -12.05
+BowlingPin 1.15 0.9 -12.05
+BowlingPin 2.3 0.9 -12.05
+BowlingPin 3.45 0.9 -12.05
+BowlingPin -4.025 0.9 -13.2
+BowlingPin -2.875 0.9 -13.2
+BowlingPin -1.725 0.9 -13.2
+BowlingPin -0.575 0.9 -13.2
+BowlingPin 0.575 0.9 -13.2
+BowlingPin 1.725 0.9 -13.2
+BowlingPin 2.875 0.9 -13.2
+BowlingPin 4.025 0.9 -13.2
+BowlingPin -4.6 0.9 -14.35
+BowlingPin -3.45 0.9 -14.35
+BowlingPin -2.3 0.9 -14.35
+BowlingPin -1.15 0.9 -14.35
+BowlingPin 0 0.9 -14.35
+BowlingPin 1.15 0.9 -14.35
+BowlingPin 2.3 0.9 -14.35
+BowlingPin 3.45 0.9 -14.35
+BowlingPin 4.6 0.9 -14.35
+BowlingPin -5.175 0.9 -15.5
+BowlingPin -4.025 0.9 -15.5
+BowlingPin -2.875 0.9 -15.5
+BowlingPin -1.725 0.9 -15.5
+BowlingPin -0.575 0.9 -15.5
+BowlingPin 0.575 0.9 -15.5
+BowlingPin 1.725 0.9 -15.5
+BowlingPin 2.875 0.9 -15.5
+BowlingPin 4.025 0.9 -15.5
+BowlingPin 5.175 0.9 -15.5
+BowlingPin -5.75 0.9 -16.65
+BowlingPin -4.6 0.9 -16.65
+BowlingPin -3.45 0.9 -16.65
+BowlingPin -2.3 0.9 -16.65
+BowlingPin -1.15 0.9 -16.65
+BowlingPin 0 0.9 -16.65
+BowlingPin 1.15 0.9 -16.65
+BowlingPin 2.3 0.9 -16.65
+BowlingPin 3.45 0.9 -16.65
+BowlingPin 4.6 0.9 -16.65
+BowlingPin 5.75 0.9 -16.65
+BowlingPin -6.325 0.9 -17.8
+BowlingPin -5.175 0.9 -17.8
+BowlingPin -4.025 0.9 -17.8
+BowlingPin -2.875 0.9 -17.8
+BowlingPin -1.725 0.9 -17.8
+BowlingPin -0.575 0.9 -17.8
+BowlingPin 0.575 0.9 -17.8
+BowlingPin 1.725 0.9 -17.8
+BowlingPin 2.875 0.9 -17.8
+BowlingPin 4.025 0.9 -17.8
+BowlingPin 5.175 0.9 -17.8
+BowlingPin 6.325 0.9 -17.8
+BowlingPin -6.9 0.9 -18.95
+BowlingPin -5.75 0.9 -18.95
+BowlingPin -4.6 0.9 -18.95
+BowlingPin -3.45 0.9 -18.95
+BowlingPin -2.3 0.9 -18.95
+BowlingPin -1.15 0.9 -18.95
+BowlingPin 0 0.9 -18.95
+BowlingPin 1.15 0.9 -18.95
+BowlingPin 2.3 0.9 -18.95
+BowlingPin 3.45 0.9 -18.95
+BowlingPin 4.6 0.9 -18.95
+BowlingPin 5.75 0.9 -18.95
+BowlingPin 6.9 0.9 -18.95
+BowlingPin -4.6 0.9 -20.1
+BowlingPin -3.45 0.9 -20.1
+BowlingPin -2.3 0.9 -20.1
+BowlingPin -1.15 0.9 -20.1
+BowlingPin 0 0.9 -20.1
+BowlingPin 1.15 0.9 -20.1
+BowlingPin 2.3 0.9 -20.1
+BowlingPin 3.45 0.9 -20.1
+BowlingPin 4.6 0.9 -20.1
+
+
+=== config.txt ===
+spawn_interval 1.5
+min_enemy_speed 5.0
+max_enemy_speed 15.0
+max_enemies 30
+log_show_time 5.0
+gravity 9.81
+ball_mass 5
+pin_mass 1
+restitution 0.3
+drag 0.18
+shot_impulse 90
+solver_iterations 6
+physics_hz 120
+
+
+=== README.txt ===
+Extracted from the_infected_knight.glb
+
+Five materials, four textures each. Material order in GLB:
+0 head / face
+1 armor
+2 arms / boots
+3 body
+4 virus / knife
+
+Raylib direct support: LoadModel() can load the mesh, but this file uses KHR_materials_pbrSpecularGlossiness. The built-in GLTF loader does not assign diffuse images from that workflow automatically. Attach each *_diffuse.jpg to a model material's MATERIAL_MAP_ALBEDO slot manually. In raylib's GLTF loader, the model material array typically has a default material at index 0, with the GLB's five materials at indices 1..5.
+
+Normal / occlusion / specular_glossiness require compatible shaders and/or PBR conversion; simply attaching maps will not enable all visual effects with the default shader.
+
+
+=== bvh.cpp ===
+#include "bvh.h"
+#include "raymath.h"
+#include <algorithm>
+#include <numeric>
+
+static BoundingBox Union(BoundingBox a, BoundingBox b) {
+    return { Vector3Min(a.min, b.min), Vector3Max(a.max, b.max) };
+}
+
+int Bvh::BuildRange(std::vector<int>& order, int first, int end,
+    const std::vector<PhysicsBody*>& bodies) {
+    int index = (int)nodes.size();
+    nodes.push_back({});
+    BoundingBox bounds = bodies[order[first]]->GetBounds();
+    for (int i = first + 1; i < end; ++i)
+        bounds = Union(bounds, bodies[order[i]]->GetBounds());
+    nodes[index].bounds = bounds;
+    if (end - first == 1) {
+        nodes[index].body = order[first];
+        return index;
+    }
+    Vector3 span = Vector3Subtract(bounds.max, bounds.min);
+    int middle = (first + end) / 2;
+    auto coordinate = [&](int id) {
+        Vector3 p = bodies[id]->position;
+        if (span.x >= span.y && span.x >= span.z) return p.x;
+        if (span.y >= span.z) return p.y;
+        return p.z;
+    };
+    std::sort(order.begin() + first, order.begin() + end,
+        [&](int a, int b) { return coordinate(a) < coordinate(b); });
+    nodes[index].left = BuildRange(order, first, middle, bodies);
+    nodes[index].right = BuildRange(order, middle, end, bodies);
+    return index;
+}
+
+void Bvh::Build(const std::vector<PhysicsBody*>& bodies) {
+    nodes.clear();
+    std::vector<int> order(bodies.size());
+    std::iota(order.begin(), order.end(), 0);
+    if (!order.empty()) BuildRange(order, 0, (int)order.size(), bodies);
+}
+
+void Bvh::Refit(const std::vector<PhysicsBody*>& bodies) {
+    // РўРѕРїРѕР»РѕРіС–СЏ СЃС‚Р°Р»Р°. Р’С–Рґ Р»РёСЃС‚РєС–РІ РґРѕ РєРѕСЂРµРЅСЏ РѕРЅРѕРІР»СЋС”РјРѕ Р»РёС€Рµ РјРµР¶С–.
+    for (int i = (int)nodes.size() - 1; i >= 0; --i) {
+        Node& n = nodes[i];
+        if (n.body >= 0) n.bounds = bodies[n.body]->GetBounds();
+        else n.bounds = Union(nodes[n.left].bounds, nodes[n.right].bounds);
+    }
+}
+
+void Bvh::Query(int index, BoundingBox box, std::vector<int>& hits) const {
+    if (nodes.empty()) return;
+    const Node& n = nodes[index];
+    if (!CheckCollisionBoxes(box, n.bounds)) return;
+    if (n.body >= 0) hits.push_back(n.body);
+    else {
+        Query(n.left, box, hits);
+        Query(n.right, box, hits);
+    }
+}
+
+void Bvh::Raycast(int index, Ray ray, const std::vector<PhysicsBody*>& bodies,
+    int& nearest, float& distance) const {
+    if (nodes.empty()) return;
+    const Node& n = nodes[index];
+    RayCollision hit = GetRayCollisionBox(ray, n.bounds);
+    if (!hit.hit) return;
+    if (n.body >= 0) {
+        PhysicsBody* b = bodies[n.body];
+        if (!b->active) return;
+        if (b->shape == Shape::Sphere)
+            hit = GetRayCollisionSphere(ray, b->position, b->size.x / 2);
+        if (hit.hit && hit.distance >= 0 && hit.distance < distance) {
+            distance = hit.distance;
+            nearest = n.body;
+        }
+    } else {
+        Raycast(n.left, ray, bodies, nearest, distance);
+        Raycast(n.right, ray, bodies, nearest, distance);
+    }
+}
+
+
+=== bvh.h ===
+#pragma once
+#include "physics_body.h"
+#include <vector>
+
+class Bvh {
+    struct Node {
+        BoundingBox bounds{};
+        int body = -1;
+        int left = -1, right = -1;
+    };
+    std::vector<Node> nodes;
+    int BuildRange(std::vector<int>& order, int first, int end,
+        const std::vector<PhysicsBody*>& bodies);
+public:
+    void Build(const std::vector<PhysicsBody*>& bodies);
+    void Refit(const std::vector<PhysicsBody*>& bodies);
+    void Query(int node, BoundingBox box, std::vector<int>& hits) const;
+    void Raycast(int node, Ray ray, const std::vector<PhysicsBody*>& bodies,
+        int& nearest, float& distance) const;
+};
+
+
+=== camera_marker.cpp ===
+#include "camera_marker.h"
+
+CameraMarker::CameraMarker(Vector3 position) {
+    this->position = position;
+    type = CameraSpawn;
+    size = Dimensions(type);
+}
+
+void CameraMarker::Draw() const {
+    DrawCube(position, size.x, size.y, size.z, SKYBLUE);
+    DrawCubeWires(position, size.x, size.y, size.z, BLUE);
+}
+
+
+=== camera_marker.h ===
+#pragma once
+#include "game_object.h"
+
+class CameraMarker : public GameObject {
+public:
+    CameraMarker(Vector3 position);
+    void Draw() const override;
+};
+
+
+=== config_loader.cpp ===
+#include "config_loader.h"
+#include <cmath>
+#include <fstream>
+#include <sstream>
+
+bool ConfigLoader::ReadValue(const std::string& name, const std::string& value, GameSettings& settings) {
+    std::istringstream stream(value);
+
+    if (name == "spawn_interval") 
+        stream >> settings.spawnInterval;
+    else if (name == "min_enemy_speed")
+        stream >> settings.minEnemySpeed;
+    else if (name == "max_enemy_speed")
+        stream >> settings.maxEnemySpeed;
+    else if (name == "max_enemies") 
+        stream >> settings.maxEnemies;
+    else if (name == "log_show_time") 
+        stream >> settings.logShowTime;
+    else if (name == "gravity") stream >> settings.gravity;
+    else if (name == "ball_mass") stream >> settings.ballMass;
+    else if (name == "pin_mass") stream >> settings.pinMass;
+    else if (name == "restitution") stream >> settings.restitution;
+    else if (name == "drag") stream >> settings.drag;
+    else if (name == "shot_impulse") stream >> settings.shotImpulse;
+    else if (name == "solver_iterations") stream >> settings.solverIterations;
+    else if (name == "physics_hz") stream >> settings.physicsHz;
+    else return false;
+
+    if (stream.fail()) 
+        return false;
+
+    std::string extra;
+    if (stream >> extra) 
+        return false;
+    return true;
+}
+
+bool ConfigLoader::IsValid(const GameSettings& settings) {
+    if (!std::isfinite(settings.spawnInterval) || !std::isfinite(settings.minEnemySpeed) ||
+        !std::isfinite(settings.maxEnemySpeed) || !std::isfinite(settings.logShowTime))
+        return false;
+
+    if (settings.spawnInterval <= 0 || settings.minEnemySpeed <= 0 ||
+        settings.maxEnemySpeed <= 0 || settings.maxEnemies <= 0 || settings.logShowTime <= 0)
+        return false;
+
+    if (!(settings.gravity >= 0 && settings.gravity <= 100 &&
+        settings.ballMass >= 0.1f && settings.ballMass <= 100 &&
+        settings.pinMass >= 0.1f && settings.pinMass <= 100 &&
+        settings.restitution >= 0 && settings.restitution <= 1 &&
+        settings.drag >= 0 && settings.drag <= 10 &&
+        settings.shotImpulse > 0 && settings.shotImpulse <= 1000 &&
+        settings.solverIterations >= 1 && settings.solverIterations <= 32 &&
+        settings.physicsHz >= 60 && settings.physicsHz <= 480)) return false;
+
+    if (settings.minEnemySpeed > settings.maxEnemySpeed)
+        return false;
+    return true;
+}
+
+bool ConfigLoader::SetParameter(const std::string& name, const std::string& value, GameSettings& settings) {
+    GameSettings newSettings = settings;
+    if (!ReadValue(name, value, newSettings))
+        return false;
+    if (!IsValid(newSettings)) 
+        return false;
+
+    settings = newSettings;
+    return true;
+}
+
+bool ConfigLoader::Load(GameSettings& settings) {
+    std::ifstream file("config.txt");
+    if (!file.is_open()) 
+        return false;
+
+    const std::string names[] = {
+        "spawn_interval", "min_enemy_speed", "max_enemy_speed", "max_enemies", "log_show_time"
+    };
+    GameSettings newSettings = settings;
+    std::string name, value;
+
+    for (int i = 0; i < 5; ++i) {
+        if (!(file >> name >> value))
+            return false;
+        if (name != names[i]) 
+            return false;
+        if (!ReadValue(name, value, newSettings))
+            return false;
+    }
+
+    while (file >> name) {
+        if (!(file >> value) || !ReadValue(name, value, newSettings)) return false;
+    }
+    if (!file.eof()) return false;
+    if (!IsValid(newSettings)) 
+        return false;
+
+    settings = newSettings;
+    return true;
+}
+
+
+=== config_loader.h ===
+#pragma once
+#include <string>
+
+namespace Defaults {
+    const float SpawnInterval = 1.5f;
+    const float MinEnemySpeed = 5.0f;
+    const float MaxEnemySpeed = 15.0f;
+    const int MaxEnemies = 30;
+    const float LogShowTime = 5.0f;
+}
+
+struct GameSettings {
+    float gravity = 9.81f;
+    float ballMass = 5;
+    float pinMass = 1;
+    float restitution = 0.3f;
+    float drag = 0.18f;
+    float shotImpulse = 90;
+    int solverIterations = 6;
+    int physicsHz = 120;
+    float spawnInterval = Defaults::SpawnInterval;
+    float minEnemySpeed = Defaults::MinEnemySpeed;
+    float maxEnemySpeed = Defaults::MaxEnemySpeed;
+    int maxEnemies = Defaults::MaxEnemies;
+    float logShowTime = Defaults::LogShowTime;
+};
+
+class ConfigLoader {
+private:
+    static bool ReadValue(const std::string& name, const std::string& value, GameSettings& settings);
+    static bool IsValid(const GameSettings& settings);
+public:
+    static bool Load(GameSettings& settings);
+    static bool SetParameter(const std::string& name, const std::string& value, GameSettings& settings);
+};
+
+
+=== console.cpp ===
+#include "console.h"
+#include "log.h"
+#include "raylib.h"
+#include <sstream>
+
+void Console::ReloadConfig(GameSettings& settings) {
+    if (ConfigLoader::Load(settings)) {
+        output = "Configuration reloaded";
+    }
+    else {
+        output = "Config not loaded: check file and values";
+    }
+    Logger::Log(output);
+}
+
+void Console::ExecuteCommand(const std::string& command, GameSettings& settings) {
+    std::istringstream stream(command);
+    std::string name, value, extra;
+    if (!(stream >> name))
+        return;
+    stream >> value;
+
+    if (stream >> extra) {
+        output = "Enter one command at a time";
+        return;
+    }
+
+    if (name == "help" && value.empty()) {
+        output = "ReloadConfig - load config.txt\n"
+            "spawn_interval <seconds>\n"
+            "min_enemy_speed <number>\n"
+            "max_enemy_speed <number>\n"
+            "max_enemies <integer>\n"
+            "log_show_time <seconds>\n"
+            "gravity 0..100 | drag 0..10 | restitution 0..1\n"
+            "ball_mass / pin_mass 0.1..100 | shot_impulse (0..1000]\n"
+            "solver_iterations 1..32 | physics_hz 60..480";
+    }
+    else if (name == "ReloadConfig" && value.empty()) {
+        ReloadConfig(settings);
+    }
+    else if (ConfigLoader::SetParameter(name, value, settings)) {
+        output = "Set " + name + " = " + value;
+        Logger::Log(output);
+    }
+    else {
+        output = "Unknown command or invalid value";
+    }
+}
+
+void Console::Update(GameSettings& settings) {
+    if (IsKeyPressed(KEY_GRAVE)) {
+        open = !open;
+        input.clear();
+    }
+
+    int character = GetCharPressed();
+    while (character > 0) {
+        if (open && character >= 32 && character <= 126 &&
+            character != 96 && character != 126 && input.size() < 80) {
+            input += static_cast<char>(character);
+        }
+        character = GetCharPressed();
+    }
+
+    if (!open) return;
+
+    if (IsKeyPressed(KEY_BACKSPACE) && !input.empty()) {
+        input.pop_back();
+    }
+    if (IsKeyPressed(KEY_ENTER)) {
+        ExecuteCommand(input, settings);
+        input.clear();
+    }
+}
+
+void Console::Draw() const {
+    if (!open) return;
+
+    const int height = GetScreenHeight() / 2;
+    DrawRectangle(0, 0, GetScreenWidth(), height, { 20, 20, 20, 240 });
+    DrawText("CONSOLE", 15, 15, 20, SKYBLUE);
+    DrawText(output.c_str(), 15, 50, 18, RAYWHITE);
+    DrawText(("> " + input).c_str(), 15, height - 30, 20, GREEN);
+}
+
+bool Console::IsOpen() const {
+    return open;
+}
+
+
+=== console.h ===
+#pragma once
+#include "config_loader.h"
+#include <string>
+
+class Console {
+private:
+    bool open = false;
+    std::string input;
+    std::string output = "Type help for commands.";
+    void ExecuteCommand(const std::string& command, GameSettings& settings);
+public:
+    void Update(GameSettings& settings);
+    void Draw() const;
+    bool IsOpen() const;
+    void ReloadConfig(GameSettings& settings);
+};
+
+
+=== contact.cpp ===
+#include "contact.h"
+#include "raymath.h"
+#include <cmath>
+
+// Р’С–СЃСЊ РЅР°Р№РјРµРЅС€РѕРіРѕ РїСЂРѕРЅРёРєРЅРµРЅРЅСЏ РґРІРѕС… РєРѕСЂРѕР±РѕРє Р°Р±Рѕ С†РµРЅС‚СЂР° СЃС„РµСЂРё РІСЃРµСЂРµРґРёРЅС– РєРѕСЂРѕР±РєРё.
+static void NearestFace(Vector3 delta, Vector3 overlap, Contact& c) {
+    if (overlap.x <= overlap.y && overlap.x <= overlap.z) {
+        c.normal = { delta.x < 0 ? -1.f : 1.f, 0, 0 };
+        c.depth = overlap.x;
+    } else if (overlap.y <= overlap.z) {
+        c.normal = { 0, delta.y < 0 ? -1.f : 1.f, 0 };
+        c.depth = overlap.y;
+    } else {
+        c.normal = { 0, 0, delta.z < 0 ? -1.f : 1.f };
+        c.depth = overlap.z;
+    }
+}
+
+static bool SphereBox(const PhysicsBody& sphere, const PhysicsBody& box, Contact& c) {
+    BoundingBox bounds = box.GetBounds();
+    Vector3 closest = Vector3Clamp(sphere.position, bounds.min, bounds.max);
+    Vector3 delta = Vector3Subtract(closest, sphere.position);
+    float distance = Vector3Length(delta);
+    float radius = sphere.size.x / 2;
+    if (distance > radius) return false;
+    if (distance > 0) {
+        c.normal = Vector3Scale(delta, 1 / distance);
+        c.depth = radius - distance;
+    } else {
+        delta = Vector3Subtract(box.position, sphere.position);
+        NearestFace(delta, { box.size.x / 2 - std::fabs(delta.x),
+            box.size.y / 2 - std::fabs(delta.y), box.size.z / 2 - std::fabs(delta.z) }, c);
+        c.depth += radius;
+    }
+    return true;
+}
+
+bool FindContact(const PhysicsBody& a, const PhysicsBody& b, Contact& c) {
+    Vector3 delta = Vector3Subtract(b.position, a.position);
+    if (a.shape == Shape::Box && b.shape == Shape::Box) {
+        Vector3 half = Vector3Scale(Vector3Add(a.size, b.size), 0.5f);
+        Vector3 overlap = { half.x - std::fabs(delta.x), half.y - std::fabs(delta.y),
+            half.z - std::fabs(delta.z) };
+        if (overlap.x < 0 || overlap.y < 0 || overlap.z < 0) return false;
+        NearestFace(delta, overlap, c);
+        return true;
+    }
+    if (a.shape == Shape::Sphere && b.shape == Shape::Sphere) {
+        float distance = Vector3Length(delta);
+        c.depth = (a.size.x + b.size.x) / 2 - distance;
+        if (c.depth < 0) return false;
+        c.normal = distance > 0 ? Vector3Scale(delta, 1 / distance) : Vector3{ 1, 0, 0 };
+        return true;
+    }
+    if (a.shape == Shape::Sphere) return SphereBox(a, b, c);
+    if (!SphereBox(b, a, c)) return false;
+    c.normal = Vector3Negate(c.normal);
+    return true;
+}
+
+
+=== contact.h ===
+#pragma once
+#include "physics_body.h"
+
+struct Contact {
+    Vector3 normal{}; // Р’С–Рґ РїРµСЂС€РѕРіРѕ С‚С–Р»Р° РґРѕ РґСЂСѓРіРѕРіРѕ.
+    float depth = 0;
+    float bounceSpeed = 0;
+    float impulse = 0;
+};
+
+bool FindContact(const PhysicsBody& a, const PhysicsBody& b, Contact& contact);
+
+
+=== editor.cpp ===
+#include "editor.h"
+#include "raymath.h"
+#include <cmath>
+#include <cfloat>
+
+const Editor::Tool Editor::tools[6] = {
+    { SmallCube, "Cube" }, { LargeCube, "Slab" },
+    { PlayerSpawn, "Player spawn" }, { CameraSpawn, "Camera spawn" },
+    { BowlingPin, "Pin" }, { BowlingBall, "Ball" }
+};
+
+void Editor::Open(Camera3D sceneCamera) {
+    camera = sceneCamera;
+    camera.up = { 0, 1, 0 };
+    hasPreview = false;
+
+    Vector3 forward = Vector3Normalize(Vector3Subtract(camera.target, camera.position));
+    yaw = std::atan2(forward.z, forward.x);
+    pitch = Clamp(std::asin(Clamp(forward.y, -1, 1)), -89 * DEG2RAD, 89 * DEG2RAD);
+}
+
+Editor::~Editor() {
+    StopMouseLook();
+}
+
+void Editor::StopMouseLook() {
+    if (mouseLook) {
+        EnableCursor();
+        mouseLook = false;
+    }
+}
+
+GameObject* Editor::PickObject(Ray ray, const GameWorld& world, RayCollision& collision) const {
+    GameObject* nearest = nullptr;
+    collision.distance = FLT_MAX;
+    collision.hit = false;
+    for (GameObject* object : world.GetObjects()) {
+        if (!object->active) continue;
+        RayCollision hit = GetRayCollisionBox(ray, object->GetBounds());
+        if (object->type == BowlingBall)
+            hit = GetRayCollisionSphere(ray, object->position, object->size.x / 2);
+        if (hit.hit && hit.distance >= 0 && hit.distance < collision.distance) {
+            collision = hit;
+            nearest = object;
+        }
+    }
+    return nearest;
+}
+
+bool Editor::FindPosition(Ray ray, const GameWorld& world, Vector3& position) const {
+    ObjectType selectedType = tools[selected].type;
+    if (selectedType == CameraSpawn) {
+        position = Vector3Add(ray.position, Vector3Scale(ray.direction, placementDistance));
+        position.x = std::round(position.x);
+        position.y = std::round(position.y);
+        position.z = std::round(position.z);
+        return true;
+    }
+
+    RayCollision collision{};
+    PickObject(ray, world, collision);
+    if (!collision.hit) {
+        if (std::fabs(ray.direction.y) < 0.0001f) return false;
+        float distance = -ray.position.y / ray.direction.y;
+        if (distance <= 0) return false;
+        collision.point = Vector3Add(ray.position, Vector3Scale(ray.direction, distance));
+        collision.normal = { 0.0f, 1.0f, 0.0f };
+    }
+
+    float offset = 
+        std::fabs(collision.normal.x) * previewSize.x / 2 +
+        std::fabs(collision.normal.y) * previewSize.y / 2 +
+        std::fabs(collision.normal.z) * previewSize.z / 2;
+    position = Vector3Add(collision.point, Vector3Scale(collision.normal, offset));
+
+    if (selectedType == BowlingBall || selectedType == BowlingPin) return true;
+    if (selectedType == LargeCube) {
+        position.x = std::round(position.x);
+        position.z = std::round(position.z);
+    }
+    else {
+        position.x = std::floor(position.x) + 0.5f;
+        position.z = std::floor(position.z) + 0.5f;
+    }
+    position.y = std::floor(position.y) + 0.5f;
+    if (selectedType == PlayerSpawn)
+        position.y = std::round(collision.point.y + 1.0f);
+    return true;
+}
+
+void Editor::Update(float deltaTime, GameWorld& world, float ballDiameter) {
+    if (IsMouseButtonDown(MOUSE_BUTTON_MIDDLE)) {
+        if (!mouseLook) {
+            DisableCursor();
+            mouseLook = true;
+        }
+        else {
+            Vector2 mouse = GetMouseDelta();
+            yaw += mouse.x * 0.003f;
+            pitch -= mouse.y * 0.003f;
+            pitch = Clamp(pitch, -89.0f * DEG2RAD, 89.0f * DEG2RAD);
+        }
+    }
+    else {
+        StopMouseLook();
+    }
+
+    Vector3 forward = {
+        std::cos(pitch) * std::cos(yaw),
+        std::sin(pitch),
+        std::cos(pitch) * std::sin(yaw)
+    };
+    Vector3 right = Vector3Normalize(Vector3CrossProduct(forward, camera.up));
+    Vector3 direction{};
+    if (IsKeyDown(KEY_W)) direction = Vector3Add(direction, forward);
+    if (IsKeyDown(KEY_S)) direction = Vector3Subtract(direction, forward);
+    if (IsKeyDown(KEY_A)) direction = Vector3Subtract(direction, right);
+    if (IsKeyDown(KEY_D)) direction = Vector3Add(direction, right);
+    if (IsKeyDown(KEY_Q)) direction.y -= 1.0f;
+    if (IsKeyDown(KEY_E)) direction.y += 1.0f;
+
+    Vector3 movement = Vector3Scale(Vector3Normalize(direction), 40.0f * deltaTime);
+    camera.position = Vector3Add(camera.position, movement);
+    camera.target = Vector3Add(camera.position, forward);
+
+    const int keys[] = { KEY_ONE, KEY_TWO, KEY_THREE, KEY_FOUR, KEY_FIVE, KEY_SIX };
+    for (int i = 0; i < 6; ++i) {
+        if (IsKeyPressed(keys[i])) selected = i;
+    }
+    ObjectType selectedType = tools[selected].type;
+    previewSize = GameObject::Dimensions(selectedType, ballDiameter);
+
+    if (mouseLook) {
+        hasPreview = false;
+        return;
+    }
+    if (selectedType == CameraSpawn) {
+        placementDistance += GetMouseWheelMove() * 2.0f;
+        placementDistance = Clamp(placementDistance, 2.0f, 500.0f);
+    }
+
+    Ray ray = GetScreenToWorldRay(GetMousePosition(), camera);
+    if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
+        RayCollision collision{};
+        GameObject* object = PickObject(ray, world, collision);
+        if (object && object->type != BowlingLane) world.RemoveObject(object);
+    }
+
+    hasPreview = FindPosition(ray, world, previewPosition);
+    if (hasPreview && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+        world.PlaceObject(selectedType, previewPosition, ballDiameter);
+    }
+}
+
+Camera3D Editor::GetCamera() const {
+    return camera;
+}
+
+void Editor::DrawPreview() const {
+    if (!hasPreview) return;
+    BeginMode3D(camera);
+    if (tools[selected].type == BowlingBall)
+        DrawSphereWires(previewPosition, previewSize.x / 2, 8, 12, YELLOW);
+    else DrawCubeWiresV(previewPosition, previewSize, YELLOW);
+    EndMode3D();
+}
+
+void Editor::DrawHelp() const {
+    DrawText(TextFormat("EDITOR | %s | Paused | 1: %s | 2: %s | 3: %s | 4: %s | 5: %s | 6: %s",
+        tools[selected].label, tools[0].label, tools[1].label, tools[2].label, tools[3].label,
+        tools[4].label, tools[5].label),
+        15, GetScreenHeight() - 105, 18, YELLOW);
+    if (tools[selected].type == CameraSpawn) {
+        DrawText(TextFormat("Wheel: camera placement distance %.0f | Position: %.0f %.0f %.0f",
+            placementDistance, previewPosition.x, previewPosition.y, previewPosition.z),
+            15, GetScreenHeight() - 80, 18, YELLOW);
+    }
+    DrawText("LMB: place | RMB: delete | Hold MMB: look | WASD: fly | Q/E: height",
+        15, GetScreenHeight() - 55, 18, RAYWHITE);
+}
+
+
+=== editor.h ===
+#pragma once
+#include "game_world.h"
+
+class Editor {
+private:
+    Camera3D camera{};
+    float yaw = 0.0f;
+    float pitch = 0.0f;
+    bool mouseLook = false;
+    float placementDistance = 20.0f;
+    struct Tool {
+        ObjectType type;
+        const char* label;
+    };
+    static const Tool tools[6];
+    int selected = 0;
+    Vector3 previewPosition{};
+    Vector3 previewSize{ 1.0f, 1.0f, 1.0f };
+    bool hasPreview = false;
+
+    GameObject* PickObject(Ray ray, const GameWorld& world, RayCollision& collision) const;
+    bool FindPosition(Ray ray, const GameWorld& world, Vector3& position) const;
+public:
+    void Open(Camera3D sceneCamera);
+    ~Editor();
+    void Update(float deltaTime, GameWorld& world, float ballDiameter = 1);
+    void StopMouseLook();
+    Camera3D GetCamera() const;
+    void DrawPreview() const;
+    void DrawHelp() const;
+};
+
+
+=== enemy.cpp ===
+#include "enemy.h"
+#include "raymath.h"
+#include "rlgl.h"
+#include <vector>
+
+const float AttackDistance = 1.0f;
+Model Enemy::model{};
+BoundingBox Enemy::modelBounds{};
+float Enemy::modelScale = 1.0f;
+Vector3 Enemy::modelOffset{};
+
+bool Enemy::LoadResources() {
+    const char* path = "resources/the_infected_knight.glb";
+    if (!FileExists(path)) return false;
+
+    model = LoadModel(path);
+    if (!IsModelValid(model)) return false;
+
+    // Order of materials in this GLB: head, armour, arm/boots, body, virus/knife.
+    // Index 0 in raylib is occupied by the standard material.
+    const char* textureFiles[] = {
+        "head_diffuse.jpg", "armor_diffuse.jpg", "arms_boots_diffuse.jpg",
+        "body_diffuse.jpg", "virus_knife_diffuse.jpg"
+    };
+    if (model.materialCount < 6) return false;
+    for (int i = 0; i < 5; ++i) {
+        Texture2D texture = LoadTexture(TextFormat(
+            "resources/the_infected_knight_textures/textures/%s", textureFiles[i]));
+        if (texture.id == 0) return false;
+        model.materials[i + 1].maps[MATERIAL_MAP_ALBEDO].texture = texture;
+        model.materials[i + 1].maps[MATERIAL_MAP_ALBEDO].color = WHITE;
+    }
+
+    BoundingBox original = GetModelBoundingBox(model);
+    model.transform = MatrixRotateX(PI / 2);
+    modelBounds.min = { original.min.x, -original.max.z, original.min.y };
+    modelBounds.max = { original.max.x, -original.min.z, original.max.y };
+    float height = modelBounds.max.y - modelBounds.min.y;
+    if (height <= 0.0f) return false;
+    modelScale = 2.0f / height;
+    modelOffset.x = -(modelBounds.min.x + modelBounds.max.x) * 0.5f * modelScale;
+    modelOffset.y = -modelBounds.min.y * modelScale;
+    modelOffset.z = -(modelBounds.min.z + modelBounds.max.z) * 0.5f * modelScale;
+    return true;
+}
+
+void Enemy::UnloadResources() {
+    std::vector<unsigned int> unloaded;
+    for (int i = 0; i < model.materialCount; ++i) {
+        for (int j = MATERIAL_MAP_ALBEDO; j <= MATERIAL_MAP_BRDF; ++j) {
+            Texture2D texture = model.materials[i].maps[j].texture;
+            if (texture.id == 0 || texture.id == rlGetTextureIdDefault()) continue;
+            bool found = false;
+            for (unsigned int id : unloaded) {
+                if (id == texture.id) found = true;
+            }
+            if (!found) {
+                UnloadTexture(texture);
+                unloaded.push_back(texture.id);
+            }
+        }
+    }
+    UnloadModel(model);
+    model = {};
+}
+
+Enemy::Enemy(Vector3 position, float speed) {
+    this->position = position;
+    this->speed = speed;
+    type = EnemyObject;
+}
+
+void Enemy::Update(float deltaTime, Vector3 targetPosition) {
+    targetPosition.y = position.y;
+    Vector3 direction = Vector3Subtract(targetPosition, position);
+    float distance = Vector3Length(direction);
+    float remainingDistance = distance - AttackDistance;
+    float step = speed * deltaTime;
+
+    if (remainingDistance <= step) {
+        active = false;
+        return;
+    }
+
+    direction = Vector3Normalize(direction);
+    position = Vector3Add(position, Vector3Scale(direction, step));
+}
+
+void Enemy::Draw() const {
+    Vector3 drawPosition = Vector3Add(position, modelOffset);
+    DrawModel(model, drawPosition, modelScale, WHITE);
+}
+
+BoundingBox Enemy::GetBounds() const {
+    BoundingBox bounds;
+    Vector3 offset = Vector3Add(position, modelOffset);
+    bounds.min = Vector3Add(Vector3Scale(modelBounds.min, modelScale), offset);
+    bounds.max = Vector3Add(Vector3Scale(modelBounds.max, modelScale), offset);
+    return bounds;
+}
+
+
+=== enemy.h ===
+#pragma once
+#include "game_object.h"
+
+class Enemy : public DynamicObject {
+private:
+    float speed;
+    static Model model;
+    static BoundingBox modelBounds;
+    static float modelScale;
+    static Vector3 modelOffset;
+public:
+    Enemy(Vector3 position, float speed);
+    void Update(float deltaTime, Vector3 targetPosition) override;
+    void Draw() const override;
+    BoundingBox GetBounds() const override;
+
+    static bool LoadResources();
+    static void UnloadResources();
+};
+
+
+=== enemy_system.cpp ===
+#include "enemy_system.h"
+#include "game_world.h"
+#include "enemy.h"
+#include "log.h"
+#include <cmath>
+
+void EnemySystem::Update(float deltaTime, GameWorld& world, const GameSettings& settings) {
+    GameObject* target = world.GetTarget();
+    if (target == nullptr) return;
+
+    spawnTimer += deltaTime;
+    while (spawnTimer >= settings.spawnInterval) {
+        if (world.GetEnemyCount() >= settings.maxEnemies) {
+            spawnTimer = 0.0f;
+            break;
+        }
+        spawnTimer -= settings.spawnInterval;
+
+        float angle = GetRandomValue(0, 359) * DEG2RAD;
+        float random = GetRandomValue(0, 1000) / 1000.0f;
+        float speed = settings.minEnemySpeed + (settings.maxEnemySpeed - settings.minEnemySpeed) * random;
+        Vector3 position = {
+            target->position.x + std::cos(angle) * 40.0f,
+            target->position.y - 1.0f,
+            target->position.z + std::sin(angle) * 40.0f
+        };
+
+        world.AddObject(new Enemy(position, speed));
+        Logger::Log("Enemy spawned");
+    }
+}
+
+void EnemySystem::Reset() {
+    spawnTimer = 0.0f;
+}
+
+
+=== enemy_system.h ===
+#pragma once
+#include "config_loader.h"
+
+class GameWorld;
+
+class EnemySystem {
+private:
+    float spawnTimer = 0.0f;
+public:
+    void Update(float deltaTime, GameWorld& world, const GameSettings& settings);
+    void Reset();
+};
+
+
+=== frustum.cpp ===
+#include "frustum.h"
+#include "raymath.h"
+#include "rlgl.h"
+#include <cmath>
+
+void Frustum::SetPlane(int index, Vector3 normal, Vector3 point) {
+    planes[index].normal = Vector3Normalize(normal);
+    planes[index].distance = -Vector3DotProduct(planes[index].normal, point);
+}
+
+void Frustum::Update(Camera3D camera) {
+    float aspect = static_cast<float>(GetScreenWidth()) / GetScreenHeight();
+    float vertical = std::tan(camera.fovy * DEG2RAD / 2);
+    float horizontal = vertical * aspect;
+
+    Vector3 forward = Vector3Normalize(Vector3Subtract(camera.target, camera.position));
+    Vector3 right = Vector3Normalize(Vector3CrossProduct(forward, camera.up));
+    Vector3 up = Vector3Normalize(Vector3CrossProduct(right, forward));
+
+    float nearDistance = static_cast<float>(rlGetCullDistanceNear());
+    float farDistance = static_cast<float>(rlGetCullDistanceFar());
+    SetPlane(0, forward, Vector3Add(camera.position, Vector3Scale(forward, nearDistance)));
+    SetPlane(1, Vector3Negate(forward), Vector3Add(camera.position, Vector3Scale(forward, farDistance)));
+    SetPlane(2, Vector3Add(right, Vector3Scale(forward, horizontal)), camera.position);
+    SetPlane(3, Vector3Add(Vector3Negate(right), Vector3Scale(forward, horizontal)), camera.position);
+    SetPlane(4, Vector3Add(up, Vector3Scale(forward, vertical)), camera.position);
+    SetPlane(5, Vector3Add(Vector3Negate(up), Vector3Scale(forward, vertical)), camera.position);
+}
+
+bool Frustum::IsVisible(BoundingBox bounds) const {
+    Vector3 center = Vector3Scale(Vector3Add(bounds.min, bounds.max), 0.5f);
+    Vector3 halfSize = Vector3Scale(Vector3Subtract(bounds.max, bounds.min), 0.5f);
+
+    for (const Plane& plane : planes) {
+        float distance = Vector3DotProduct(plane.normal, center) + plane.distance;
+        float radius = std::fabs(plane.normal.x) * halfSize.x +
+            std::fabs(plane.normal.y) * halfSize.y +
+            std::fabs(plane.normal.z) * halfSize.z;
+
+        if (distance + radius < -0.0f)
+            return false;
+    }
+    return true;
+}
+
+
+=== frustum.h ===
+#pragma once
+#include "raylib.h"
+
+struct Plane {
+    Vector3 normal;
+    float distance;
+};
+
+class Frustum {
+private:
+    Plane planes[6]{};
+    void SetPlane(int index, Vector3 normal, Vector3 point);
+public:
+    void Update(Camera3D camera);
+    bool IsVisible(BoundingBox bounds) const;
+};
+
+
+=== game_object.cpp ===
+#include "game_object.h"
+
+GameObject::~GameObject() {
+}
+
+Vector3 GameObject::Dimensions(ObjectType kind, float ballDiameter) {
+    switch (kind) {
+    case SmallCube:
+    case CameraSpawn: return { 1, 1, 1 };
+    case LargeCube:   return { 10, 1, 10 };
+    case PlayerSpawn: return { 1, 2, 1 };
+    case BowlingLane: return { 18, 1, 44 };
+    case BowlingPin:  return { 0.7f, 1.8f, 0.7f };
+    case BowlingBall: return { ballDiameter, ballDiameter, ballDiameter };
+    default:          return {}; // Р’РѕСЂРѕРі РІРёРєРѕСЂРёСЃС‚РѕРІСѓС” РјРµР¶С– СЃРІРѕС”С— РјРѕРґРµР»С–.
+    }
+}
+
+BoundingBox GameObject::GetBounds() const {
+    BoundingBox bounds;
+    bounds.min = { position.x - size.x / 2, position.y - size.y / 2, position.z - size.z / 2 };
+    bounds.max = { position.x + size.x / 2, position.y + size.y / 2, position.z + size.z / 2 };
+    return bounds;
+}
+
+
+=== game_object.h ===
+#pragma once
+#include "raylib.h"
+
+enum ObjectType {
+    SmallCube = 1,
+    LargeCube = 2,
+    PlayerSpawn = 3,
+    CameraSpawn = 4,
+    EnemyObject = 5,
+    BowlingLane, BowlingBall, BowlingPin
+};
+
+class GameObject {
+public:
+    Vector3 position{};
+    Vector3 size{};
+    ObjectType type = SmallCube;
+    bool active = true;
+
+    static Vector3 Dimensions(ObjectType kind, float ballDiameter = 1);
+    virtual ~GameObject();
+    virtual void Draw() const = 0;
+    virtual BoundingBox GetBounds() const;
+};
+
+class DynamicObject : public GameObject {
+public:
+    virtual void Update(float deltaTime, Vector3 targetPosition) = 0;
+};
+
+
+=== game_world.cpp ===
+#include "game_world.h"
+#include "static_cube.h"
+#include "target.h"
+#include "camera_marker.h"
+#include "enemy.h"
+#include "log.h"
+#include "raymath.h"
+#include "scope_marker.h"
+#include <algorithm>
+
+GameWorld::GameWorld(bool bowlingScene) : bowling(bowlingScene), ready(true) {
+    if (bowling) return;
+    ready = Enemy::LoadResources();
+    if (!ready) Logger::Log("Cannot load knight model or textures");
+    CreateDefaultLevel();
+}
+
+GameWorld::~GameWorld() {
+    Clear();
+    if (!bowling) Enemy::UnloadResources();
+}
+
+bool GameWorld::IsReady() const {
+    return ready;
+}
+
+void GameWorld::CreateDefaultLevel() {
+    Clear();
+    for (int x = -50; x < 50; x += 10) {
+        for (int z = -50; z < 50; z += 10) {
+            PlaceObject(LargeCube, { x + 5.0f, -0.5f, z + 5.0f });
+        }
+    }
+    AddObject(new Target({ 0.0f, 1.0f, 0.0f }));
+    AddObject(new CameraMarker({ 0.0f, 115.0f, 115.0f }));
+}
+
+bool GameWorld::CanAim() const {
+    return ball && !thrown;
+}
+
+Camera3D GameWorld::AimCamera(float angle) const {
+    Vector3 origin = ball ? ball->position : Vector3{ 0, 0.5f, 14 };
+    Vector3 forward = { sinf(angle * DEG2RAD), 0, -cosf(angle * DEG2RAD) };
+    Camera3D camera{};
+    camera.position = Vector3Subtract(origin, Vector3Scale(forward, 16));
+    camera.position.y += 7.5f;
+    camera.target = Vector3Add(origin, Vector3Scale(forward, 19));
+    camera.up = { 0, 1, 0 };
+    camera.fovy = 50;
+    camera.projection = CAMERA_PERSPECTIVE;
+    return camera;
+}
+
+void GameWorld::DrawAim(Camera3D camera) const {
+    if (!CanAim()) return;
+    Vector3 direction = Vector3Subtract(ball->position, camera.position);
+    direction.y = 0;
+    Vector3 end = Vector3Add(ball->position, Vector3Scale(Vector3Normalize(direction), 5));
+    BeginMode3D(camera);
+    DrawLine3D(ball->position, end, YELLOW);
+    EndMode3D();
+}
+
+void GameWorld::ThrowBall(Camera3D camera, const GameSettings& settings) {
+    if (!ball || thrown) return;
+    ScopeMarker marker("Shot ray", "Physics");
+    Ray ray = { camera.position, Vector3Normalize(Vector3Subtract(ball->position, camera.position)) };
+    if (physics.Raycast(ray) != ball) return;
+    ball->inverseMass = 1 / settings.ballMass;
+    ball->AddImpulse(Vector3Scale(ray.direction, settings.shotImpulse));
+    thrown = true;
+}
+
+void GameWorld::Clear() {
+    physics.Clear();
+    grid.cells.clear();
+    ball = nullptr;
+    thrown = false;
+    for (GameObject* object : objects) {
+        delete object;
+    }
+    objects.clear();
+    dynamicObjects.clear();
+    target = nullptr;
+    cameraMarker = nullptr;
+    enemySystem.Reset();
+}
+
+void GameWorld::PlaceObject(ObjectType type, Vector3 position, float ballDiameter) {
+    switch (type) {
+    case SmallCube:
+    case LargeCube:   AddObject(new StaticCube(type, position)); break;
+    case PlayerSpawn: AddObject(new Target(position)); break;
+    case CameraSpawn: AddObject(new CameraMarker(position)); break;
+    case BowlingLane:
+    case BowlingBall:
+    case BowlingPin:  AddObject(new PhysicsBody(type, position, ballDiameter)); break;
+    default: break;
+    }
+}
+
+void GameWorld::AddObject(GameObject* object) {
+    if (object->type == PlayerSpawn) {
+        if (target != nullptr) RemoveObject(target);
+        target = object;
+    }
+    if (object->type == CameraSpawn) {
+        if (cameraMarker != nullptr) RemoveObject(cameraMarker);
+        cameraMarker = object;
+    }
+    objects.push_back(object);
+    grid.Add(object);
+    PhysicsBody* body = dynamic_cast<PhysicsBody*>(object);
+    if (body) {
+        if (body->type == BowlingBall) {
+            if (ball) RemoveObject(ball);
+            ball = body;
+            thrown = false;
+        }
+        physics.Add(body);
+    }
+
+    DynamicObject* dynamic = dynamic_cast<DynamicObject*>(object);
+    if (dynamic != nullptr) {
+        dynamicObjects.push_back(dynamic);
+    }
+}
+
+void GameWorld::RemoveObject(GameObject* object) {
+    grid.Remove(object, object->position);
+    PhysicsBody* body = dynamic_cast<PhysicsBody*>(object);
+    if (body) physics.Remove(body);
+    if (object == ball) ball = nullptr;
+    if (object == target) target = nullptr;
+    if (object == cameraMarker) cameraMarker = nullptr;
+
+    DynamicObject* dynamic = dynamic_cast<DynamicObject*>(object);
+    if (dynamic != nullptr) dynamicObjects.remove(dynamic);
+
+    for (auto it = objects.begin(); it != objects.end(); ++it) {
+        if (*it == object) {
+            objects.erase(it);
+            delete object;
+            return;
+        }
+    }
+}
+
+void GameWorld::Update(float deltaTime, const GameSettings& settings) {
+    std::vector<std::pair<GameObject*, Vector3>> moving;
+    for (GameObject* object : objects) {
+        if (object->active && (object->type == BowlingBall || object->type == BowlingPin))
+            moving.emplace_back(object, object->position);
+    }
+    if (!moving.empty()) {
+        physics.Update(deltaTime, settings);
+        for (const auto& [object, oldPosition] : moving)
+            grid.Move(object, oldPosition);
+    }
+
+    if (bowling) return;
+    while (GetEnemyCount() > settings.maxEnemies) {
+        RemoveObject(dynamicObjects.back());
+    }
+    if (target == nullptr || !ready) return;
+
+    for (DynamicObject* object : dynamicObjects) {
+        if (!object->active) continue;
+        Vector3 old = object->position;
+        object->Update(deltaTime, target->position);
+        grid.Move(object, old);
+    }
+
+    for (auto it = dynamicObjects.begin(); it != dynamicObjects.end();) {
+        DynamicObject* object = *it;
+        ++it;
+        if (!object->active) {
+            RemoveObject(object);
+            Logger::Log("Enemy reached target");
+        }
+    }
+    enemySystem.Update(deltaTime, *this, settings);
+}
+
+void GameWorld::Draw(Camera3D camera, bool inEditor) {
+    renderer.Draw(grid, camera, inEditor);
+}
+
+void GameWorld::DrawStatistics() const {
+    renderer.DrawStatistics();
+}
+
+const std::vector<GameObject*>& GameWorld::GetObjects() const {
+    return objects;
+}
+
+GameObject* GameWorld::GetTarget() const {
+    return target;
+}
+
+GameObject* GameWorld::GetCameraMarker() const {
+    return cameraMarker;
+}
+
+int GameWorld::GetEnemyCount() const {
+    return static_cast<int>(dynamicObjects.size());
+}
+
+
+=== game_world.h ===
+#pragma once
+#include "game_object.h"
+#include "enemy_system.h"
+#include "renderer.h"
+#include "physics_world.h"
+#include <list>
+#include <vector>
+
+class GameWorld {
+private:
+    std::vector<GameObject*> objects;
+    std::list<DynamicObject*> dynamicObjects;
+    GameObject* target = nullptr;
+    GameObject* cameraMarker = nullptr;
+    EnemySystem enemySystem;
+    Renderer renderer;
+    SpatialGrid grid;
+    PhysicsWorld physics;
+    bool bowling;
+    PhysicsBody* ball = nullptr;
+    bool thrown = false;
+    bool ready;
+
+public:
+    explicit GameWorld(bool bowlingScene = false);
+    Camera3D AimCamera(float angle) const;
+    void DrawAim(Camera3D camera) const;
+    bool CanAim() const;
+    void ThrowBall(Camera3D camera, const GameSettings& settings);
+    ~GameWorld();
+    GameWorld(const GameWorld&) = delete;
+    GameWorld& operator=(const GameWorld&) = delete;
+
+    bool IsReady() const;
+    void CreateDefaultLevel();
+    void Clear();
+    void PlaceObject(ObjectType type, Vector3 position, float ballDiameter = 1);
+    void AddObject(GameObject* object);
+    void RemoveObject(GameObject* object);
+    void Update(float deltaTime, const GameSettings& settings);
+    void Draw(Camera3D camera, bool inEditor);
+    void DrawStatistics() const;
+
+    const std::vector<GameObject*>& GetObjects() const;
+    GameObject* GetTarget() const;
+    GameObject* GetCameraMarker() const;
+    int GetEnemyCount() const;
+};
+
+
+=== log.cpp ===
+#include "log.h"
+#include "raylib.h"
+
+std::list<LogEntry> Logger::entries;
+
+void Logger::Log(const std::string& text) {
+    entries.push_front({ text, 0.0f });
+}
+
+void Logger::Update(float deltaTime, float lifetime) {
+    for (auto it = entries.begin(); it != entries.end();) {
+        it->age += deltaTime;
+        if (it->age >= lifetime) it = entries.erase(it);
+        else ++it;
+    }
+}
+
+void Logger::Draw() {
+    const int x = GetScreenWidth() - 460;
+    DrawRectangle(x, 12, 448, 36 + static_cast<int>(entries.size()) * 21, { 15, 22, 32, 210 });
+    DrawText("Event Log", x + 12, 22, 18, SKYBLUE);
+    int y = 49;
+    for (const LogEntry& entry : entries) {
+        DrawText(entry.text.c_str(), x + 12, y, 16, RAYWHITE);
+        y += 21;
+    }
+}
+
+
+=== log.h ===
+#pragma once
+#include <list>
+#include <string>
+
+struct LogEntry {
+    std::string text;
+    float age = 0.0f;
+};
+
+class Logger {
+private:
+    static std::list<LogEntry> entries;
+public:
+    static void Log(const std::string& text);
+    static void Update(float deltaTime, float lifetime);
+    static void Draw();
+};
+
+
+=== main.cpp ===
+#include "raylib.h"
+#include "raymath.h"
+#include "config_loader.h"
+#include "console.h"
+#include "editor.h"
+#include "game_world.h"
+#include "log.h"
+#include "map_file.h"
+#include "player_camera.h"
+#include "scope_marker.h"
+
+int main() {
+    InitWindow(1280, 800, "Lab 3");
+    SetTargetFPS(240);
+
+    GameSettings settings;
+    if (!ConfigLoader::Load(settings)) {
+        Logger::Log("Failed to load config. Using defaults.");
+    }
+    {
+        GameWorld world;
+        GameWorld bowling(true);
+        int pins = 0;
+        Camera3D laneCamera{};
+        float aimAngle = 0;
+        GameWorld* scene = &world;
+        const char* mapPath = "level.map";
+        PlayerCamera camera;
+        Editor editor;
+        Console console;
+        bool inEditor = false;
+
+        if (MapFile::Load(world)) {
+            Logger::Log("Loaded level.map");
+            if (world.GetCameraMarker() != nullptr)
+                camera.SetPosition(world.GetCameraMarker()->position);
+        }
+        else {
+            Logger::Log("Cannot load level.map. Using default level.");
+        }
+
+        while (!WindowShouldClose()) {
+            ScopeMarker::BeginFrame();
+            ScopeMarker frame("Frame", "Frame");
+            float deltaTime = GetFrameTime();
+
+            Camera3D activeCamera;
+            {
+                ScopeMarker update("Update", "Update");
+                Logger::Update(deltaTime, settings.logShowTime);
+                console.Update(settings);
+
+                if (IsKeyPressed(KEY_F5)) {
+                    console.ReloadConfig(settings);
+                }
+                if (!console.IsOpen()) {
+                    if (IsKeyPressed(KEY_F6)) {
+                        editor.StopMouseLook();
+                        inEditor = false;
+                        scene = &world;
+                        pins = 0;
+                        mapPath = "level.map";
+                    }
+                    if (IsKeyPressed(KEY_F7) || IsKeyPressed(KEY_F8)) {
+                        int count = IsKeyPressed(KEY_F7) ? 10 : 100;
+                        const char* path = count == 10 ? "bowling10.map" : "bowling100.map";
+                        if (MapFile::Load(bowling, path)) {
+                            editor.StopMouseLook();
+                            inEditor = false;
+                            scene = &bowling;
+                            pins = count;
+                            mapPath = path;
+                            aimAngle = 0;
+                            laneCamera = bowling.AimCamera(aimAngle);
+                        } else Logger::Log(TextFormat("Cannot load %s", path));
+                    }
+                    if (IsKeyPressed(KEY_F1)) {
+                        inEditor = !inEditor;
+                        if (inEditor) editor.Open(pins ? laneCamera : camera.GetCamera());
+                        else if (!pins && world.GetCameraMarker() != nullptr)
+                            camera.SetPosition(world.GetCameraMarker()->position);
+                    }
+                    if (IsKeyPressed(KEY_F2)) {
+                        if (MapFile::Save(*scene, mapPath)) Logger::Log(TextFormat("Saved %s", mapPath));
+                        else Logger::Log(TextFormat("Cannot save %s", mapPath));
+                    }
+                    if (IsKeyPressed(KEY_F3) || (pins && !inEditor && IsKeyPressed(KEY_R))) {
+                        if (MapFile::Load(*scene, mapPath)) {
+                            Logger::Log(TextFormat("Loaded %s", mapPath));
+                            aimAngle = 0;
+                            if (pins) laneCamera = bowling.AimCamera(aimAngle);
+                            else if (world.GetCameraMarker() != nullptr)
+                                camera.SetPosition(world.GetCameraMarker()->position);
+                        }
+                        else Logger::Log(TextFormat("Cannot load %s", mapPath));
+                    }
+                }
+
+                Vector3 targetPosition = { 0.0f, 0.0f, 0.0f };
+                if (world.GetTarget() != nullptr)
+                    targetPosition = world.GetTarget()->position;
+
+                if (!inEditor || console.IsOpen()) editor.StopMouseLook();
+                if (inEditor) {
+                    if (!console.IsOpen()) editor.Update(deltaTime, *scene, pins == 100 ? 3.f : 1.f);
+                    activeCamera = editor.GetCamera();
+                }
+                else if (pins) {
+                    if (bowling.CanAim()) {
+                        if (!console.IsOpen()) {
+                            if (IsKeyDown(KEY_A)) aimAngle -= 40 * deltaTime;
+                            if (IsKeyDown(KEY_D)) aimAngle += 40 * deltaTime;
+                            aimAngle = Clamp(aimAngle, -60.f, 60.f);
+                        }
+                        laneCamera = bowling.AimCamera(aimAngle);
+                        if (!console.IsOpen() && IsKeyPressed(KEY_SPACE))
+                            bowling.ThrowBall(laneCamera, settings);
+                    }
+                    bowling.Update(deltaTime, settings);
+                    activeCamera = laneCamera;
+                }
+                else {
+                    camera.Update(deltaTime, targetPosition, !console.IsOpen());
+                    activeCamera = camera.GetCamera();
+                    if (!console.IsOpen() && IsKeyPressed(KEY_SPACE)) world.ThrowBall(activeCamera, settings);
+                    world.Update(deltaTime, settings);
+                }
+            }
+
+            {
+                ScopeMarker render("Render", "Render");
+                BeginDrawing();
+                ClearBackground(DARKBLUE);
+
+                scene->Draw(activeCamera, inEditor);
+                if (inEditor) editor.DrawPreview();
+                else if (pins) bowling.DrawAim(laneCamera);
+
+                Logger::Draw();
+                ScopeMarker::DrawMarkers();
+                scene->DrawStatistics();
+                if (inEditor) editor.DrawHelp();
+                if (!pins && !world.IsReady())
+                    DrawText("Check knight model and textures in resources", 15, 205, 18, RED);
+
+                if (pins && !inEditor) {
+                    DrawText(TextFormat("Bowling %d | A/D: aim (%.0f deg) | Space: throw | R: reset", pins, aimAngle),
+                        15, GetScreenHeight() - 55, 20, GOLD);
+                }
+                DrawText("F6: main | F7: 10 pins | F8: 100 pins | F1: editor | F2: save | F3: load | F5: config | ~: console",
+                    15, GetScreenHeight() - 30, 18, RAYWHITE);
+                console.Draw();
+
+                {
+                    ScopeMarker endDrawing("EndDrawing", "Render");
+                    EndDrawing();
+                }
+            }
+        }
+    }
+
+    CloseWindow();
+    return 0;
+}
+
+
+=== map_file.cpp ===
+#include "map_file.h"
+#include <cmath>
+#include <fstream>
+#include <iomanip>
+#include <sstream>
+#include <vector>
+
+bool MapFile::Save(const GameWorld& world, const char* path) {
+    std::ofstream file(path);
+    if (!file.is_open()) return false;
+    file << std::setprecision(9);
+    const char* names[] = { "", "SmallCube", "LargeCube", "PlayerSpawn", "CameraSpawn", "",
+        "BowlingLane", "BowlingBall", "BowlingPin" };
+
+    for (GameObject* object : world.GetObjects()) {
+        if (object->type == EnemyObject) continue;
+        file << names[object->type] << " " << object->position.x << " "
+            << object->position.y << " " << object->position.z;
+        if (object->type == BowlingBall) file << " " << object->size.x;
+        file << "\n";
+    }
+    file.close();
+    return !file.fail();
+}
+
+bool MapFile::Load(GameWorld& world, const char* path) {
+    std::ifstream file(path);
+    if (!file.is_open()) return false;
+
+    struct Record {
+        ObjectType type;
+        float diameter = 1;
+        Vector3 position;
+    };
+    std::vector<Record> records;
+    std::string line;
+    bool hasPlayer = false;
+    bool hasCamera = false;
+    bool hasBall = false;
+
+    while (std::getline(file, line)) {
+        if (line.find_first_not_of(" \t\r") == std::string::npos) continue;
+        Record record{};
+        std::istringstream stream(line);
+        std::string name, extra;
+        if (!(stream >> name >> record.position.x >> record.position.y >> record.position.z))
+            return false;
+
+        if (name == "SmallCube")
+            record.type = SmallCube;
+        else if (name == "LargeCube") 
+            record.type = LargeCube;
+        else if (name == "PlayerSpawn") 
+            record.type = PlayerSpawn;
+        else if (name == "CameraSpawn") 
+            record.type = CameraSpawn;
+        else if (name == "BowlingLane") record.type = BowlingLane;
+        else if (name == "BowlingPin") record.type = BowlingPin;
+        else if (name == "BowlingBall") {
+            record.type = BowlingBall;
+            if (hasBall || !(stream >> record.diameter) ||
+                !std::isfinite(record.diameter) || record.diameter <= 0) return false;
+            hasBall = true;
+        }
+        else return false;
+        if (stream >> extra) return false;
+
+        if (!std::isfinite(record.position.x) || !std::isfinite(record.position.y) ||
+            !std::isfinite(record.position.z)) return false;
+        if (record.type == PlayerSpawn) {
+            if (hasPlayer) return false;
+            hasPlayer = true;
+        }
+        if (record.type == CameraSpawn) {
+            if (hasCamera) return false;
+            hasCamera = true;
+        }
+        records.push_back(record);
+    }
+    if (file.bad()) return false;
+
+    world.Clear();
+    for (const Record& record : records) {
+        world.PlaceObject(record.type, record.position, record.diameter);
+    }
+    return true;
+}
+
+
+=== map_file.h ===
+#pragma once
+#include "game_world.h"
+
+class MapFile {
+public:
+    static bool Save(const GameWorld& world, const char* path = "level.map");
+    static bool Load(GameWorld& world, const char* path = "level.map");
+};
+
+
+=== physics_body.cpp ===
+#include "physics_body.h"
+#include "raymath.h"
+
+PhysicsBody::PhysicsBody(ObjectType kind, Vector3 center, float ballDiameter) {
+    type = kind;
+    position = center;
+    size = Dimensions(kind, ballDiameter);
+    shape = kind == BowlingBall ? Shape::Sphere : Shape::Box;
+}
+
+void PhysicsBody::AddForce(Vector3 appliedForce) {
+    force = Vector3Add(force, appliedForce);
+}
+
+void PhysicsBody::AddImpulse(Vector3 impulse) {
+    velocity = Vector3Add(velocity, Vector3Scale(impulse, inverseMass));
+}
+
+void PhysicsBody::Draw() const {
+    if (shape == Shape::Sphere) {
+        DrawSphere(position, size.x / 2, MAROON);
+        DrawSphereWires(position, size.x / 2, 8, 12, RED);
+    } else {
+        Color color = GRAY;
+        if (type == BowlingLane) color = BROWN;
+        if (type == BowlingPin) color = RAYWHITE;
+        DrawCubeV(position, size, color);
+        DrawCubeWiresV(position, size, DARKBROWN);
+    }
+}
+
+
+=== physics_body.h ===
+#pragma once
+#include "game_object.h"
+
+enum class Shape { Sphere, Box };
+
+class PhysicsBody : public GameObject {
+public:
+    Shape shape;
+    float inverseMass = 0;
+    float restitution = 0;
+    Vector3 velocity{};
+    Vector3 force{};
+
+    PhysicsBody(ObjectType kind, Vector3 center, float ballDiameter = 1);
+    void AddForce(Vector3 appliedForce);
+    void AddImpulse(Vector3 impulse);
+    void Draw() const override;
+};
+
+
+=== physics_world.cpp ===
+#include "physics_world.h"
+#include "scope_marker.h"
+#include "log.h"
+#include "raymath.h"
+#include <algorithm>
+#include <cfloat>
+#include <cmath>
+
+void PhysicsWorld::Add(PhysicsBody* body) {
+    bodies.push_back(body);
+    changed = true;
+}
+
+void PhysicsWorld::Remove(PhysicsBody* body) {
+    auto it = std::find(bodies.begin(), bodies.end(), body);
+    if (it == bodies.end()) return;
+    bodies.erase(it);
+    previousContacts.clear();
+    changed = true;
+}
+
+void PhysicsWorld::Clear() {
+    bodies.clear();
+    previousContacts.clear();
+    changed = true;
+}
+
+void PhysicsWorld::SyncTree() {
+    if (changed) {
+        tree.Build(bodies);
+        changed = false;
+    } else tree.Refit(bodies);
+}
+
+PhysicsBody* PhysicsWorld::Raycast(Ray ray) {
+    SyncTree();
+    int nearest = -1;
+    float distance = FLT_MAX;
+    tree.Raycast(0, ray, bodies, nearest, distance);
+    return nearest < 0 ? nullptr : bodies[nearest];
+}
+
+void PhysicsWorld::BroadPhase() {
+    ScopeMarker marker("Broad phase", "Physics");
+    SyncTree();
+    candidates.clear();
+    std::vector<int> hits;
+    for (int i = 0; i < (int)bodies.size(); ++i) {
+        PhysicsBody* a = bodies[i];
+        if (!a->active || a->inverseMass == 0) continue;
+        hits.clear();
+        tree.Query(0, a->GetBounds(), hits);
+        for (int j : hits) {
+            if (!bodies[j]->active || i == j) continue;
+            if (bodies[j]->inverseMass == 0 || i < j) candidates.emplace_back(i, j);
+        }
+    }
+}
+
+static float NormalSpeed(const PhysicsBody& a, const PhysicsBody& b, Vector3 normal) {
+    return Vector3DotProduct(Vector3Subtract(b.velocity, a.velocity), normal);
+}
+
+void PhysicsWorld::NarrowPhase() {
+    ScopeMarker marker("Narrow phase", "Physics");
+    collisions.clear();
+    for (Pair pair : candidates) {
+        PhysicsBody& a = *bodies[pair.first];
+        PhysicsBody& b = *bodies[pair.second];
+        Contact c;
+        if (!FindContact(a, b, c)) continue;
+        float speed = NormalSpeed(a, b, c.normal);
+        // РњР°Р»С– С€РІРёРґРєРѕСЃС‚С– РЅРµ СЃС‚РІРѕСЂСЋСЋС‚СЊ РІС–РґСЃРєРѕРєСѓ РІ РєРѕРЅС‚Р°РєС‚С– Р· РїС–РґР»РѕРіРѕСЋ.
+        if (speed < -0.5f) c.bounceSpeed = -speed * std::min(a.restitution, b.restitution);
+        collisions.push_back({ pair, c });
+    }
+}
+
+void PhysicsWorld::Solve(int iterations) {
+    ScopeMarker marker("Solve impulses", "Physics");
+    for (int pass = 0; pass < iterations; ++pass) {
+        for (Collision& collision : collisions) {
+            PhysicsBody& a = *bodies[collision.pair.first];
+            PhysicsBody& b = *bodies[collision.pair.second];
+            Contact& c = collision.contact;
+            float massSum = a.inverseMass + b.inverseMass;
+            float change = (c.bounceSpeed - NormalSpeed(a, b, c.normal)) / massSum;
+            float total = std::max(0.f, c.impulse + change);
+            Vector3 impulse = Vector3Scale(c.normal, total - c.impulse);
+            a.AddImpulse(Vector3Negate(impulse));
+            b.AddImpulse(impulse);
+            c.impulse = total;
+        }
+    }
+    for (const Collision& collision : collisions) {
+        PhysicsBody& a = *bodies[collision.pair.first];
+        PhysicsBody& b = *bodies[collision.pair.second];
+        const Contact& c = collision.contact;
+        Vector3 shift = Vector3Scale(c.normal, c.depth / (a.inverseMass + b.inverseMass));
+        a.position = Vector3Subtract(a.position, Vector3Scale(shift, a.inverseMass));
+        b.position = Vector3Add(b.position, Vector3Scale(shift, b.inverseMass));
+    }
+}
+
+void PhysicsWorld::Events() {
+    ScopeMarker marker("Contact events", "Physics");
+    std::set<Pair> current;
+    for (const Collision& collision : collisions) {
+        Pair pair = collision.pair;
+        current.insert(pair);
+        if (!previousContacts.count(pair) &&
+            ((bodies[pair.first]->type == BowlingBall && bodies[pair.second]->type == BowlingPin) ||
+             (bodies[pair.second]->type == BowlingBall && bodies[pair.first]->type == BowlingPin)))
+            Logger::Log("Ball hit a pin");
+    }
+    previousContacts.swap(current);
+}
+
+void PhysicsWorld::Step(float dt, const GameSettings& s) {
+    {
+        ScopeMarker marker("Forces / motion", "Physics");
+        for (PhysicsBody* b : bodies) {
+            if (!b->active || b->inverseMass == 0) continue;
+            float mass = 1 / b->inverseMass;
+            b->AddForce({ 0, -mass * s.gravity, 0 });
+            b->velocity = Vector3Add(b->velocity, Vector3Scale(b->force, dt * b->inverseMass));
+            b->force = {};
+            b->velocity = Vector3Scale(b->velocity, 1 / (1 + dt * s.drag));
+            b->position = Vector3Add(b->position, Vector3Scale(b->velocity, dt));
+        }
+    }
+    BroadPhase();
+    NarrowPhase();
+    Solve(s.solverIterations);
+    Events();
+}
+
+void PhysicsWorld::Update(float dt, const GameSettings& s) {
+    if (bodies.empty()) return;
+    ScopeMarker marker("Physics", "Physics");
+    for (PhysicsBody* body : bodies) {
+        if (body->type == BowlingBall) body->inverseMass = 1 / s.ballMass;
+        if (body->type == BowlingPin) body->inverseMass = 1 / s.pinMass;
+        body->restitution = s.restitution;
+    }
+    dt = std::min(dt, 0.1f);
+    if (dt <= 0) return;
+    int steps = (int)std::ceil(dt * s.physicsHz);
+    for (int i = 0; i < steps; ++i) Step(dt / steps, s);
+}
+
+
+=== physics_world.h ===
+#pragma once
+#include "bvh.h"
+#include "config_loader.h"
+#include "contact.h"
+#include <set>
+#include <utility>
+
+class PhysicsWorld {
+    using Pair = std::pair<int, int>;
+    struct Collision {
+        Pair pair;
+        Contact contact;
+    };
+    std::vector<PhysicsBody*> bodies;
+    Bvh tree;
+    bool changed = true;
+    std::vector<Pair> candidates;
+    std::vector<Collision> collisions;
+    std::set<Pair> previousContacts;
+
+    void SyncTree();
+    void Step(float dt, const GameSettings& settings);
+    void BroadPhase();
+    void NarrowPhase();
+    void Solve(int iterations);
+    void Events();
+public:
+    void Add(PhysicsBody* body);
+    void Remove(PhysicsBody* body);
+    void Clear();
+    void Update(float dt, const GameSettings& settings);
+    PhysicsBody* Raycast(Ray ray);
+};
+
+
+=== player_camera.cpp ===
+#include "player_camera.h"
+#include "raymath.h"
+#include <cmath>
+
+PlayerCamera::PlayerCamera() {
+    camera.position = { 0.0f, 115.0f, 115.0f };
+    camera.target = { 0.0f, 1.0f, 0.0f };
+    camera.up = { 0.0f, 1.0f, 0.0f };
+    camera.fovy = 55.0f;
+    camera.projection = CAMERA_PERSPECTIVE;
+}
+
+void PlayerCamera::SetPosition(Vector3 position) {
+    camera.position = position;
+}
+
+void PlayerCamera::Update(float deltaTime, Vector3 targetPosition, bool allowMovement) {
+    Vector3 direction{};
+    if (allowMovement) {
+        if (IsKeyDown(KEY_W) || IsKeyDown(KEY_UP)) direction.z -= 1.0f;
+        if (IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN)) direction.z += 1.0f;
+        if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT)) direction.x -= 1.0f;
+        if (IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT)) direction.x += 1.0f;
+    }
+    Vector3 movement = Vector3Scale(Vector3Normalize(direction), 40.0f * deltaTime);
+    camera.position = Vector3Add(camera.position, movement);
+    camera.target = targetPosition;
+
+    if (Vector3Distance(camera.position, camera.target) < 0.01f)
+        camera.position.z += 0.1f;
+    camera.up = { 0.0f, 1.0f, 0.0f };
+    if (std::fabs(camera.position.x - camera.target.x) < 0.001f &&
+        std::fabs(camera.position.z - camera.target.z) < 0.001f)
+        camera.up = { 0.0f, 0.0f, -1.0f };
+}
+
+Camera3D PlayerCamera::GetCamera() const {
+    return camera;
+}
+
+
+=== player_camera.h ===
+#pragma once
+#include "raylib.h"
+
+class PlayerCamera {
+private:
+    Camera3D camera{};
+public:
+    PlayerCamera();
+    void SetPosition(Vector3 position);
+    void Update(float deltaTime, Vector3 targetPosition, bool allowMovement);
+    Camera3D GetCamera() const;
+};
+
+
+=== renderer.cpp ===
+#include "renderer.h"
+
+void Renderer::Draw(const SpatialGrid& grid, Camera3D camera, bool inEditor) {
+    visibleCount = 0;
+    culledCount = 0;
+    frustum.Update(camera);
+
+    BeginMode3D(camera);
+    for (const auto& entry : grid.cells) {
+        const GridCell& cell = entry.second;
+        if (!frustum.IsVisible(cell.bounds)) {
+            culledCount += (int)cell.objects.size();
+            if (!inEditor) culledCount -= cell.cameraCount;
+            continue;
+        }
+        for (GameObject* object : cell.objects) {
+            if (!object->active || (object->type == CameraSpawn && !inEditor)) continue;
+            if (frustum.IsVisible(object->GetBounds())) {
+                object->Draw();
+                ++visibleCount;
+            } else ++culledCount;
+        }
+    }
+    EndMode3D();
+}
+
+void Renderer::DrawStatistics() const {
+    DrawText(TextFormat("Visible: %d   Culled: %d", visibleCount, culledCount),
+        15, GetScreenHeight() - 140, 20, RAYWHITE);
+}
+
+
+=== renderer.h ===
+#pragma once
+#include "frustum.h"
+#include "spatial_grid.h"
+#include <vector>
+
+class Renderer {
+private:
+    Frustum frustum;
+    int visibleCount = 0;
+    int culledCount = 0;
+public:
+    void Draw(const SpatialGrid& grid, Camera3D camera, bool inEditor);
+    void DrawStatistics() const;
+};
+
+
+=== scope_marker.cpp ===
+#include "scope_marker.h"
+#include "timer.h"
+#include "raylib.h"
+
+std::vector<MarkerData> ScopeMarker::markers;
+std::vector<MarkerData> ScopeMarker::previousMarkers;
+int ScopeMarker::depth = 0;
+
+ScopeMarker::ScopeMarker(const std::string& name, const std::string& category) {
+    startTime = Timer::NowMilliseconds();
+    // РљС–Р»СЊРєР° С„С–Р·РёС‡РЅРёС… РїС–РґРєСЂРѕРєС–РІ РґР°СЋС‚СЊ РѕРґРёРЅ СЃСѓРјР°СЂРЅРёР№ СЂСЏРґРѕРє.
+    for (index = 0; index < markers.size(); ++index) {
+        if (markers[index].depth == depth && markers[index].name == name &&
+            markers[index].category == category) {
+            ++depth;
+            return;
+        }
+    }
+
+    MarkerData data;
+    data.name = name;
+    data.category = category;
+    data.depth = depth;
+    markers.push_back(data);
+    ++depth;
+}
+
+ScopeMarker::~ScopeMarker() {
+    markers[index].milliseconds += Timer::NowMilliseconds() - startTime;
+    --depth;
+}
+
+void ScopeMarker::BeginFrame() {
+    previousMarkers = markers;
+    markers.clear();
+    depth = 0;
+}
+
+void ScopeMarker::DrawMarkers() {
+    DrawRectangle(10, 10, 400, 70 + 22 * (int)previousMarkers.size(), { 20, 20, 20, 220 });
+    DrawText("Profiler", 20, 20, 18, SKYBLUE);
+    DrawText("Block", 20, 50, 16, GRAY);
+    DrawText("Category", 210, 50, 16, GRAY);
+    DrawText("ms", 330, 50, 16, GRAY);
+
+    int y = 75;
+    for (const MarkerData& marker : previousMarkers) {
+        DrawText(marker.name.c_str(), 20 + marker.depth * 15, y, 16, RAYWHITE);
+        DrawText(marker.category.c_str(), 210, y, 16, RAYWHITE);
+        DrawText(TextFormat("%.3f", marker.milliseconds), 330, y, 16, GREEN);
+        y += 22;
+    }
+}
+
+
+=== scope_marker.h ===
+#pragma once
+#include <cstddef>
+#include <string>
+#include <vector>
+
+struct MarkerData {
+    std::string name;
+    std::string category;
+    double milliseconds = 0.0;
+    int depth = 0;
+};
+
+class ScopeMarker {
+private:
+    size_t index;
+    double startTime;
+    static std::vector<MarkerData> markers;
+    static std::vector<MarkerData> previousMarkers;
+    static int depth;
+public:
+    ScopeMarker(const std::string& name, const std::string& category);
+    ~ScopeMarker();
+
+    ScopeMarker(const ScopeMarker&) = delete;
+    ScopeMarker& operator=(const ScopeMarker&) = delete;
+
+    static void BeginFrame();
+    static void DrawMarkers();
+};
+
+
+=== spatial_grid.cpp ===
+#include "spatial_grid.h"
+#include "raymath.h"
+#include <algorithm>
+#include <cmath>
+
+SpatialGrid::Key SpatialGrid::CellAt(Vector3 p) {
+    return { (int)std::floor(p.x / 10), (int)std::floor(p.z / 10) };
+}
+
+static void Expand(BoundingBox& box, BoundingBox other) {
+    box.min = Vector3Min(box.min, other.min);
+    box.max = Vector3Max(box.max, other.max);
+}
+
+void SpatialGrid::Add(GameObject* object) {
+    GridCell& cell = cells[CellAt(object->position)];
+    if (cell.objects.empty()) cell.bounds = object->GetBounds();
+    else Expand(cell.bounds, object->GetBounds());
+    cell.objects.push_back(object);
+    if (object->type == CameraSpawn) ++cell.cameraCount;
+}
+
+void SpatialGrid::Remove(GameObject* object, Vector3 oldPosition) {
+    auto it = cells.find(CellAt(oldPosition));
+    if (it == cells.end()) return;
+    GridCell& cell = it->second;
+    auto entry = std::find(cell.objects.begin(), cell.objects.end(), object);
+    if (entry == cell.objects.end()) return;
+    cell.objects.erase(entry);
+    if (object->type == CameraSpawn) --cell.cameraCount;
+    if (cell.objects.empty()) cells.erase(it);
+    // РџС–СЃР»СЏ РІРёРґР°Р»РµРЅРЅСЏ РјРµР¶С– РјРѕР¶СѓС‚СЊ Р±СѓС‚Рё С€РёСЂС€РёРјРё, Р°Р»Рµ РІСЃС– РѕР±'С”РєС‚Рё Р·Р°Р»РёС€Р°СЋС‚СЊСЃСЏ РІСЃРµСЂРµРґРёРЅС–.
+}
+
+void SpatialGrid::Move(GameObject* object, Vector3 oldPosition) {
+    if (CellAt(oldPosition) == CellAt(object->position)) {
+        Expand(cells[CellAt(oldPosition)].bounds, object->GetBounds());
+    } else {
+        Remove(object, oldPosition);
+        Add(object);
+    }
+}
+
+
+=== spatial_grid.h ===
+#pragma once
+#include "game_object.h"
+#include <map>
+#include <vector>
+
+struct GridCell {
+    std::vector<GameObject*> objects;
+    BoundingBox bounds{};
+    int cameraCount = 0;
+};
+
+// РљРѕР¶РµРЅ РѕР±'С”РєС‚ РЅР°Р»РµР¶РёС‚СЊ РєР»С–С‚РёРЅС†С– Р·Р° С†РµРЅС‚СЂРѕРј. РњРµР¶С– РѕС…РѕРїР»СЋСЋС‚СЊ РѕР±'С”РєС‚Рё С†С–Р»РєРѕРј.
+class SpatialGrid {
+    using Key = std::pair<int, int>;
+    static Key CellAt(Vector3 position);
+public:
+    std::map<Key, GridCell> cells;
+    void Add(GameObject* object);
+    void Remove(GameObject* object, Vector3 oldPosition);
+    void Move(GameObject* object, Vector3 oldPosition);
+};
+
+
+=== static_cube.cpp ===
+#include "static_cube.h"
+
+StaticCube::StaticCube(ObjectType kind, Vector3 position) : PhysicsBody(kind, position) {
+}
+
+void StaticCube::Draw() const {
+    DrawCube(position, size.x, size.y, size.z, GRAY);
+    DrawCubeWires(position, size.x, size.y, size.z, DARKGRAY);
+}
+
+
+=== static_cube.h ===
+#pragma once
+#include "physics_body.h"
+
+class StaticCube : public PhysicsBody {
+public:
+    StaticCube(ObjectType kind, Vector3 position);
+    void Draw() const override;
+};
+
+
+=== target.cpp ===
+#include "target.h"
+
+Target::Target(Vector3 position) {
+    this->position = position;
+    type = PlayerSpawn;
+    size = Dimensions(type);
+}
+
+void Target::Draw() const {
+    DrawCube(position, size.x, size.y, size.z, GREEN);
+    DrawCubeWires(position, size.x, size.y, size.z, DARKGREEN);
+}
+
+
+=== target.h ===
+#pragma once
+#include "game_object.h"
+
+class Target : public GameObject {
+public:
+    Target(Vector3 position);
+    void Draw() const override;
+};
+
+
+=== timer.cpp ===
+#include "timer.h"
+
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+
+double Timer::NowMilliseconds() {
+    LARGE_INTEGER frequency;
+    LARGE_INTEGER counter;
+    QueryPerformanceFrequency(&frequency);
+    QueryPerformanceCounter(&counter);
+
+    return static_cast<double>(counter.QuadPart) * 1000.0 / frequency.QuadPart;
+}
+
+
+=== timer.h ===
+#pragma once
+
+class Timer {
+public:
+    static double NowMilliseconds();
+};
+
+
+=== bowling10.map ===
+LargeCube -5 -0.5 -20
+LargeCube 5 -0.5 -20
+LargeCube -5 -0.5 -10
+LargeCube 5 -0.5 -10
+LargeCube -5 -0.5 0
+LargeCube 5 -0.5 0
+LargeCube -5 -0.5 10
+LargeCube 5 -0.5 10
+LargeCube -5 -0.5 20
+LargeCube 5 -0.5 20
+BowlingBall 0 0.5 14 1
+BowlingPin 0 0.899999976 -5.1500001
+BowlingPin -0.574999988 0.899999976 -6.30000019
+BowlingPin 0.574999988 0.899999976 -6.30000019
+BowlingPin -1.14999998 0.899999976 -7.44999981
+BowlingPin 0 0.899999976 -7.44999981
+BowlingPin 1.14999998 0.899999976 -7.44999981
+BowlingPin -1.72500002 0.899999976 -8.60000038
+BowlingPin -0.574999988 0.899999976 -8.60000038
+BowlingPin 0.574999988 0.899999976 -8.60000038
+BowlingPin 1.72500002 0.899999976 -8.60000038
+
+
+=== bowling100.map ===
+LargeCube -5 -0.5 -20
+LargeCube 5 -0.5 -20
+LargeCube -5 -0.5 -10
+LargeCube 5 -0.5 -10
+LargeCube -5 -0.5 0
+LargeCube 5 -0.5 0
+LargeCube -5 -0.5 10
+LargeCube 5 -0.5 10
+LargeCube -5 -0.5 20
+LargeCube 5 -0.5 20
+BowlingBall 0 1.5 14 3
+BowlingPin 0 0.9 -5.15
+BowlingPin -0.575 0.9 -6.3
+BowlingPin 0.575 0.9 -6.3
+BowlingPin -1.15 0.9 -7.45
+BowlingPin 0 0.9 -7.45
+BowlingPin 1.15 0.9 -7.45
+BowlingPin -1.725 0.9 -8.6
+BowlingPin -0.575 0.9 -8.6
+BowlingPin 0.575 0.9 -8.6
+BowlingPin 1.725 0.9 -8.6
+BowlingPin -2.3 0.9 -9.75
+BowlingPin -1.15 0.9 -9.75
+BowlingPin 0 0.9 -9.75
+BowlingPin 1.15 0.9 -9.75
+BowlingPin 2.3 0.9 -9.75
+BowlingPin -2.875 0.9 -10.9
+BowlingPin -1.725 0.9 -10.9
+BowlingPin -0.575 0.9 -10.9
+BowlingPin 0.575 0.9 -10.9
+BowlingPin 1.725 0.9 -10.9
+BowlingPin 2.875 0.9 -10.9
+BowlingPin -3.45 0.9 -12.05
+BowlingPin -2.3 0.9 -12.05
+BowlingPin -1.15 0.9 -12.05
+BowlingPin 0 0.9 -12.05
+BowlingPin 1.15 0.9 -12.05
+BowlingPin 2.3 0.9 -12.05
+BowlingPin 3.45 0.9 -12.05
+BowlingPin -4.025 0.9 -13.2
+BowlingPin -2.875 0.9 -13.2
+BowlingPin -1.725 0.9 -13.2
+BowlingPin -0.575 0.9 -13.2
+BowlingPin 0.575 0.9 -13.2
+BowlingPin 1.725 0.9 -13.2
+BowlingPin 2.875 0.9 -13.2
+BowlingPin 4.025 0.9 -13.2
+BowlingPin -4.6 0.9 -14.35
+BowlingPin -3.45 0.9 -14.35
+BowlingPin -2.3 0.9 -14.35
+BowlingPin -1.15 0.9 -14.35
+BowlingPin 0 0.9 -14.35
+BowlingPin 1.15 0.9 -14.35
+BowlingPin 2.3 0.9 -14.35
+BowlingPin 3.45 0.9 -14.35
+BowlingPin 4.6 0.9 -14.35
+BowlingPin -5.175 0.9 -15.5
+BowlingPin -4.025 0.9 -15.5
+BowlingPin -2.875 0.9 -15.5
+BowlingPin -1.725 0.9 -15.5
+BowlingPin -0.575 0.9 -15.5
+BowlingPin 0.575 0.9 -15.5
+BowlingPin 1.725 0.9 -15.5
+BowlingPin 2.875 0.9 -15.5
+BowlingPin 4.025 0.9 -15.5
+BowlingPin 5.175 0.9 -15.5
+BowlingPin -5.75 0.9 -16.65
+BowlingPin -4.6 0.9 -16.65
+BowlingPin -3.45 0.9 -16.65
+BowlingPin -2.3 0.9 -16.65
+BowlingPin -1.15 0.9 -16.65
+BowlingPin 0 0.9 -16.65
+BowlingPin 1.15 0.9 -16.65
+BowlingPin 2.3 0.9 -16.65
+BowlingPin 3.45 0.9 -16.65
+BowlingPin 4.6 0.9 -16.65
+BowlingPin 5.75 0.9 -16.65
+BowlingPin -6.325 0.9 -17.8
+BowlingPin -5.175 0.9 -17.8
+BowlingPin -4.025 0.9 -17.8
+BowlingPin -2.875 0.9 -17.8
+BowlingPin -1.725 0.9 -17.8
+BowlingPin -0.575 0.9 -17.8
+BowlingPin 0.575 0.9 -17.8
+BowlingPin 1.725 0.9 -17.8
+BowlingPin 2.875 0.9 -17.8
+BowlingPin 4.025 0.9 -17.8
+BowlingPin 5.175 0.9 -17.8
+BowlingPin 6.325 0.9 -17.8
+BowlingPin -6.9 0.9 -18.95
+BowlingPin -5.75 0.9 -18.95
+BowlingPin -4.6 0.9 -18.95
+BowlingPin -3.45 0.9 -18.95
+BowlingPin -2.3 0.9 -18.95
+BowlingPin -1.15 0.9 -18.95
+BowlingPin 0 0.9 -18.95
+BowlingPin 1.15 0.9 -18.95
+BowlingPin 2.3 0.9 -18.95
+BowlingPin 3.45 0.9 -18.95
+BowlingPin 4.6 0.9 -18.95
+BowlingPin 5.75 0.9 -18.95
+BowlingPin 6.9 0.9 -18.95
+BowlingPin -4.6 0.9 -20.1
+BowlingPin -3.45 0.9 -20.1
+BowlingPin -2.3 0.9 -20.1
+BowlingPin -1.15 0.9 -20.1
+BowlingPin 0 0.9 -20.1
+BowlingPin 1.15 0.9 -20.1
+BowlingPin 2.3 0.9 -20.1
+BowlingPin 3.45 0.9 -20.1
+BowlingPin 4.6 0.9 -20.1
+
+
+=== config.txt ===
+spawn_interval 1.5
+min_enemy_speed 5.0
+max_enemy_speed 15.0
+max_enemies 30
+log_show_time 5.0
+gravity 9.81
+ball_mass 5
+pin_mass 1
+restitution 0.3
+drag 0.18
+shot_impulse 90
+solver_iterations 6
+physics_hz 120
+
+
+=== level.map ===
+LargeCube -45 -0.5 -45
+LargeCube -45 -0.5 -35
+LargeCube -45 -0.5 -25
+LargeCube -45 -0.5 -15
+LargeCube -45 -0.5 -5
+LargeCube -45 -0.5 5
+LargeCube -45 -0.5 15
+LargeCube -45 -0.5 25
+LargeCube -45 -0.5 35
+LargeCube -45 -0.5 45
+LargeCube -35 -0.5 -45
+LargeCube -35 -0.5 -35
+LargeCube -35 -0.5 -25
+LargeCube -35 -0.5 -15
+LargeCube -35 -0.5 -5
+LargeCube -35 -0.5 5
+LargeCube -35 -0.5 15
+LargeCube -35 -0.5 25
+LargeCube -35 -0.5 35
+LargeCube -35 -0.5 45
+LargeCube -25 -0.5 -45
+LargeCube -25 -0.5 -35
+LargeCube -25 -0.5 -25
+LargeCube -25 -0.5 -15
+LargeCube -25 -0.5 -5
+LargeCube -25 -0.5 5
+LargeCube -25 -0.5 15
+LargeCube -25 -0.5 25
+LargeCube -25 -0.5 35
+LargeCube -25 -0.5 45
+LargeCube -15 -0.5 -45
+LargeCube -15 -0.5 -35
+LargeCube -15 -0.5 -25
+LargeCube -15 -0.5 -15
+LargeCube -15 -0.5 -5
+LargeCube -15 -0.5 5
+LargeCube -15 -0.5 15
+LargeCube -15 -0.5 25
+LargeCube -15 -0.5 35
+LargeCube -15 -0.5 45
+LargeCube -5 -0.5 -45
+LargeCube -5 -0.5 -35
+LargeCube -5 -0.5 -25
+LargeCube -5 -0.5 -15
+LargeCube -5 -0.5 -5
+LargeCube -5 -0.5 5
+LargeCube -5 -0.5 15
+LargeCube -5 -0.5 25
+LargeCube -5 -0.5 35
+LargeCube -5 -0.5 45
+LargeCube 5 -0.5 -45
+LargeCube 5 -0.5 -35
+LargeCube 5 -0.5 -25
+LargeCube 5 -0.5 -15
+LargeCube 5 -0.5 -5
+LargeCube 5 -0.5 5
+LargeCube 5 -0.5 15
+LargeCube 5 -0.5 25
+LargeCube 5 -0.5 35
+LargeCube 5 -0.5 45
+LargeCube 15 -0.5 -45
+LargeCube 15 -0.5 -35
+LargeCube 15 -0.5 -25
+LargeCube 15 -0.5 -15
+LargeCube 15 -0.5 -5
+LargeCube 15 -0.5 5
+LargeCube 15 -0.5 15
+LargeCube 15 -0.5 25
+LargeCube 15 -0.5 35
+LargeCube 15 -0.5 45
+LargeCube 25 -0.5 -45
+LargeCube 25 -0.5 -35
+LargeCube 25 -0.5 -25
+LargeCube 25 -0.5 -15
+LargeCube 25 -0.5 -5
+LargeCube 25 -0.5 5
+LargeCube 25 -0.5 15
+LargeCube 25 -0.5 25
+LargeCube 25 -0.5 35
+LargeCube 25 -0.5 45
+LargeCube 35 -0.5 -45
+LargeCube 35 -0.5 -35
+LargeCube 35 -0.5 -25
+LargeCube 35 -0.5 -15
+LargeCube 35 -0.5 -5
+LargeCube 35 -0.5 5
+LargeCube 35 -0.5 15
+LargeCube 35 -0.5 25
+LargeCube 35 -0.5 35
+LargeCube 35 -0.5 45
+LargeCube 45 -0.5 -45
+LargeCube 45 -0.5 -35
+LargeCube 45 -0.5 -25
+LargeCube 45 -0.5 -15
+LargeCube 45 -0.5 -5
+LargeCube 45 -0.5 5
+LargeCube 45 -0.5 15
+LargeCube 45 -0.5 25
+LargeCube 45 -0.5 35
+LargeCube 45 -0.5 45
+PlayerSpawn 0 1 0
+SmallCube 49.5 0.5 48.5
+SmallCube 49.5 0.5 49.5
+SmallCube 48.5 0.5 49.5
+SmallCube 49.5 1.5 49.5
+SmallCube -49.5 0.5 48.5
+SmallCube -49.5 0.5 49.5
+SmallCube -48.5 0.5 49.5
+SmallCube -49.5 1.5 49.5
+CameraSpawn 3 107 114

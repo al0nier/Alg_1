@@ -1,8 +1,8 @@
 #pragma once
-#include "game_object.h"
+#include "physics_body.h"
 
-class StaticCube : public GameObject {
+class StaticCube : public PhysicsBody {
 public:
-    StaticCube(Vector3 position, bool large = false);
+    StaticCube(ObjectType kind, Vector3 position);
     void Draw() const override;
 };
