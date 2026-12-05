@@ -7,6 +7,21 @@ static BoundingBox Union(BoundingBox a, BoundingBox b) {
     return { Vector3Min(a.min, b.min), Vector3Max(a.max, b.max) };
 }
 
+static float Coordinate(const Vector3& position, const Vector3& span) {
+    if (span.x >= span.y && span.x >= span.z) return position.x;
+    if (span.y >= span.z) return position.y;
+    return position.z;
+}
+
+struct CompareCenters {
+    const std::vector<PhysicsBody*>& bodies;
+    Vector3 span;
+
+    bool operator()(int a, int b) const {
+        return Coordinate(bodies[a]->position, span) < Coordinate(bodies[b]->position, span);
+    }
+};
+
 int Bvh::BuildRange(std::vector<int>& order, int first, int end,
     const std::vector<PhysicsBody*>& bodies) {
     int index = (int)nodes.size();
@@ -21,16 +36,7 @@ int Bvh::BuildRange(std::vector<int>& order, int first, int end,
     }
     Vector3 span = Vector3Subtract(bounds.max, bounds.min);
     int middle = (first + end) / 2;
-    auto coordinate = [&](int id) {
-        Vector3 p = bodies[id]->position;
-        if (span.x >= span.y && span.x >= span.z) 
-            return p.x;
-        if (span.y >= span.z) 
-            return p.y;
-        return p.z;
-    };
-    std::sort(order.begin() + first, order.begin() + end,
-        [&](int a, int b) { return coordinate(a) < coordinate(b); });
+    std::sort(order.begin() + first, order.begin() + end, CompareCenters{ bodies, span });
     nodes[index].left = BuildRange(order, first, middle, bodies);
     nodes[index].right = BuildRange(order, middle, end, bodies);
     return index;

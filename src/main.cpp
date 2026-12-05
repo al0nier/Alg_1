@@ -54,15 +54,15 @@ int main() {
                     console.ReloadConfig(settings);
                 }
                 if (!console.IsOpen()) {
-                    if (IsKeyPressed(KEY_F6)) {
+                    if (IsKeyPressed(KEY_KP_1)) {
                         editor.StopMouseLook();
                         inEditor = false;
                         scene = &world;
                         pins = 0;
                         mapPath = "level.map";
                     }
-                    if (IsKeyPressed(KEY_F7) || IsKeyPressed(KEY_F8)) {
-                        int count = IsKeyPressed(KEY_F7) ? 10 : 100;
+                    if (IsKeyPressed(KEY_KP_2) || IsKeyPressed(KEY_KP_3)) {
+                        int count = IsKeyPressed(KEY_KP_2) ? 10 : 100;
                         const char* path = count == 10 ? "bowling10.map" : "bowling100.map";
                         if (MapFile::Load(bowling, path)) {
                             editor.StopMouseLook();
@@ -147,7 +147,7 @@ int main() {
                     DrawText(TextFormat("Bowling %d | A/D: aim (%.0f deg) | Space: throw | R: reset", pins, aimAngle),
                         15, GetScreenHeight() - 55, 20, GOLD);
                 }
-                DrawText("F6: main | F7: 10 pins | F8: 100 pins | F1: editor | F2: save | F3: load | F5: config | ~: console",
+                DrawText("F1: editor | F2: save | F3: load | F5: config | ~: console",
                     15, GetScreenHeight() - 30, 18, RAYWHITE);
                 console.Draw();
 

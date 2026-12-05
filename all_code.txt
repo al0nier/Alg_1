@@ -1,4 +1,4 @@
-﻿
+
 
 === README.txt ===
 Extracted from the_infected_knight.glb
@@ -194,6 +194,21 @@ static BoundingBox Union(BoundingBox a, BoundingBox b) {
     return { Vector3Min(a.min, b.min), Vector3Max(a.max, b.max) };
 }
 
+static float Coordinate(const Vector3& position, const Vector3& span) {
+    if (span.x >= span.y && span.x >= span.z) return position.x;
+    if (span.y >= span.z) return position.y;
+    return position.z;
+}
+
+struct CompareCenters {
+    const std::vector<PhysicsBody*>& bodies;
+    Vector3 span;
+
+    bool operator()(int a, int b) const {
+        return Coordinate(bodies[a]->position, span) < Coordinate(bodies[b]->position, span);
+    }
+};
+
 int Bvh::BuildRange(std::vector<int>& order, int first, int end,
     const std::vector<PhysicsBody*>& bodies) {
     int index = (int)nodes.size();
@@ -208,14 +223,7 @@ int Bvh::BuildRange(std::vector<int>& order, int first, int end,
     }
     Vector3 span = Vector3Subtract(bounds.max, bounds.min);
     int middle = (first + end) / 2;
-    auto coordinate = [&](int id) {
-        Vector3 p = bodies[id]->position;
-        if (span.x >= span.y && span.x >= span.z) return p.x;
-        if (span.y >= span.z) return p.y;
-        return p.z;
-    };
-    std::sort(order.begin() + first, order.begin() + end,
-        [&](int a, int b) { return coordinate(a) < coordinate(b); });
+    std::sort(order.begin() + first, order.begin() + end, CompareCenters{ bodies, span });
     nodes[index].left = BuildRange(order, first, middle, bodies);
     nodes[index].right = BuildRange(order, middle, end, bodies);
     return index;
@@ -229,7 +237,6 @@ void Bvh::Build(const std::vector<PhysicsBody*>& bodies) {
 }
 
 void Bvh::Refit(const std::vector<PhysicsBody*>& bodies) {
-    // РўРѕРїРѕР»РѕРіС–СЏ СЃС‚Р°Р»Р°. Р’С–Рґ Р»РёСЃС‚РєС–РІ РґРѕ РєРѕСЂРµРЅСЏ РѕРЅРѕРІР»СЋС”РјРѕ Р»РёС€Рµ РјРµР¶С–.
     for (int i = (int)nodes.size() - 1; i >= 0; --i) {
         Node& n = nodes[i];
         if (n.body >= 0) n.bounds = bodies[n.body]->GetBounds();
@@ -238,9 +245,11 @@ void Bvh::Refit(const std::vector<PhysicsBody*>& bodies) {
 }
 
 void Bvh::Query(int index, BoundingBox box, std::vector<int>& hits) const {
-    if (nodes.empty()) return;
+    if (nodes.empty())
+        return;
     const Node& n = nodes[index];
-    if (!CheckCollisionBoxes(box, n.bounds)) return;
+    if (!CheckCollisionBoxes(box, n.bounds))
+        return;
     if (n.body >= 0) hits.push_back(n.body);
     else {
         Query(n.left, box, hits);
@@ -250,13 +259,16 @@ void Bvh::Query(int index, BoundingBox box, std::vector<int>& hits) const {
 
 void Bvh::Raycast(int index, Ray ray, const std::vector<PhysicsBody*>& bodies,
     int& nearest, float& distance) const {
-    if (nodes.empty()) return;
+    if (nodes.empty())
+        return;
     const Node& n = nodes[index];
     RayCollision hit = GetRayCollisionBox(ray, n.bounds);
-    if (!hit.hit) return;
+    if (!hit.hit)
+        return;
     if (n.body >= 0) {
         PhysicsBody* b = bodies[n.body];
-        if (!b->active) return;
+        if (!b->active)
+            return;
         if (b->shape == Shape::Sphere)
             hit = GetRayCollisionSphere(ray, b->position, b->size.x / 2);
         if (hit.hit && hit.distance >= 0 && hit.distance < distance) {
@@ -794,7 +806,7 @@ void Editor::Update(float deltaTime, GameWorld& world, float ballDiameter) {
     if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
         RayCollision collision{};
         GameObject* object = PickObject(ray, world, collision);
-        if (object && object->type != BowlingLane) world.RemoveObject(object);
+        if (object) world.RemoveObject(object);
     }
 
     hasPreview = FindPosition(ray, world, previewPosition);
@@ -1121,10 +1133,9 @@ Vector3 GameObject::Dimensions(ObjectType kind, float ballDiameter) {
     case CameraSpawn: return { 1, 1, 1 };
     case LargeCube:   return { 10, 1, 10 };
     case PlayerSpawn: return { 1, 2, 1 };
-    case BowlingLane: return { 18, 1, 44 };
     case BowlingPin:  return { 0.7f, 1.8f, 0.7f };
     case BowlingBall: return { ballDiameter, ballDiameter, ballDiameter };
-    default:          return {}; // Р’РѕСЂРѕРі РІРёРєРѕСЂРёСЃС‚РѕРІСѓС” РјРµР¶С– СЃРІРѕС”С— РјРѕРґРµР»С–.
+    default:          return {};
     }
 }
 
@@ -1146,7 +1157,7 @@ enum ObjectType {
     PlayerSpawn = 3,
     CameraSpawn = 4,
     EnemyObject = 5,
-    BowlingLane, BowlingBall, BowlingPin
+    BowlingBall, BowlingPin
 };
 
 class GameObject {
@@ -1180,7 +1191,8 @@ public:
 #include <algorithm>
 
 GameWorld::GameWorld(bool bowlingScene) : bowling(bowlingScene), ready(true) {
-    if (bowling) return;
+    if (bowling)
+        return;
     ready = Enemy::LoadResources();
     if (!ready) Logger::Log("Cannot load knight model or textures");
     CreateDefaultLevel();
@@ -1223,11 +1235,16 @@ Camera3D GameWorld::AimCamera(float angle) const {
     return camera;
 }
 
+static Vector3 ShotDirection(Vector3 cameraPosition, Vector3 ballPosition) {
+    Vector3 direction = Vector3Subtract(ballPosition, cameraPosition);
+    direction.y = 0;
+    return Vector3Normalize(direction);
+}
+
 void GameWorld::DrawAim(Camera3D camera) const {
     if (!CanAim()) return;
-    Vector3 direction = Vector3Subtract(ball->position, camera.position);
-    direction.y = 0;
-    Vector3 end = Vector3Add(ball->position, Vector3Scale(Vector3Normalize(direction), 5));
+    Vector3 direction = ShotDirection(camera.position, ball->position);
+    Vector3 end = Vector3Add(ball->position, Vector3Scale(direction, 5));
     BeginMode3D(camera);
     DrawLine3D(ball->position, end, YELLOW);
     EndMode3D();
@@ -1238,8 +1255,10 @@ void GameWorld::ThrowBall(Camera3D camera, const GameSettings& settings) {
     ScopeMarker marker("Shot ray", "Physics");
     Ray ray = { camera.position, Vector3Normalize(Vector3Subtract(ball->position, camera.position)) };
     if (physics.Raycast(ray) != ball) return;
+    Vector3 direction = ShotDirection(camera.position, ball->position);
+    if (Vector3LengthSqr(direction) == 0) return;
     ball->inverseMass = 1 / settings.ballMass;
-    ball->AddImpulse(Vector3Scale(ray.direction, settings.shotImpulse));
+    ball->AddImpulse(Vector3Scale(direction, settings.shotImpulse));
     thrown = true;
 }
 
@@ -1264,7 +1283,6 @@ void GameWorld::PlaceObject(ObjectType type, Vector3 position, float ballDiamete
     case LargeCube:   AddObject(new StaticCube(type, position)); break;
     case PlayerSpawn: AddObject(new Target(position)); break;
     case CameraSpawn: AddObject(new CameraMarker(position)); break;
-    case BowlingLane:
     case BowlingBall:
     case BowlingPin:  AddObject(new PhysicsBody(type, position, ballDiameter)); break;
     default: break;
@@ -1537,15 +1555,15 @@ int main() {
                     console.ReloadConfig(settings);
                 }
                 if (!console.IsOpen()) {
-                    if (IsKeyPressed(KEY_F6)) {
+                    if (IsKeyPressed(KEY_KP_1)) {
                         editor.StopMouseLook();
                         inEditor = false;
                         scene = &world;
                         pins = 0;
                         mapPath = "level.map";
                     }
-                    if (IsKeyPressed(KEY_F7) || IsKeyPressed(KEY_F8)) {
-                        int count = IsKeyPressed(KEY_F7) ? 10 : 100;
+                    if (IsKeyPressed(KEY_KP_2) || IsKeyPressed(KEY_KP_3)) {
+                        int count = IsKeyPressed(KEY_KP_2) ? 10 : 100;
                         const char* path = count == 10 ? "bowling10.map" : "bowling100.map";
                         if (MapFile::Load(bowling, path)) {
                             editor.StopMouseLook();
@@ -1630,7 +1648,7 @@ int main() {
                     DrawText(TextFormat("Bowling %d | A/D: aim (%.0f deg) | Space: throw | R: reset", pins, aimAngle),
                         15, GetScreenHeight() - 55, 20, GOLD);
                 }
-                DrawText("F6: main | F7: 10 pins | F8: 100 pins | F1: editor | F2: save | F3: load | F5: config | ~: console",
+                DrawText("F1: editor | F2: save | F3: load | F5: config | ~: console",
                     15, GetScreenHeight() - 30, 18, RAYWHITE);
                 console.Draw();
 
@@ -1660,7 +1678,7 @@ bool MapFile::Save(const GameWorld& world, const char* path) {
     if (!file.is_open()) return false;
     file << std::setprecision(9);
     const char* names[] = { "", "SmallCube", "LargeCube", "PlayerSpawn", "CameraSpawn", "",
-        "BowlingLane", "BowlingBall", "BowlingPin" };
+        "BowlingBall", "BowlingPin" };
 
     for (GameObject* object : world.GetObjects()) {
         if (object->type == EnemyObject) continue;
@@ -1704,7 +1722,6 @@ bool MapFile::Load(GameWorld& world, const char* path) {
             record.type = PlayerSpawn;
         else if (name == "CameraSpawn") 
             record.type = CameraSpawn;
-        else if (name == "BowlingLane") record.type = BowlingLane;
         else if (name == "BowlingPin") record.type = BowlingPin;
         else if (name == "BowlingBall") {
             record.type = BowlingBall;
@@ -1773,7 +1790,6 @@ void PhysicsBody::Draw() const {
         DrawSphereWires(position, size.x / 2, 8, 12, RED);
     } else {
         Color color = GRAY;
-        if (type == BowlingLane) color = BROWN;
         if (type == BowlingPin) color = RAYWHITE;
         DrawCubeV(position, size, color);
         DrawCubeWiresV(position, size, DARKBROWN);

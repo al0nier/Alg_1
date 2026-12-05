@@ -143,7 +143,7 @@ void Editor::Update(float deltaTime, GameWorld& world, float ballDiameter) {
     if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
         RayCollision collision{};
         GameObject* object = PickObject(ray, world, collision);
-        if (object && object->type != BowlingLane) world.RemoveObject(object);
+        if (object) world.RemoveObject(object);
     }
 
     hasPreview = FindPosition(ray, world, previewPosition);

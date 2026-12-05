@@ -22,7 +22,6 @@ void PhysicsBody::Draw() const {
         DrawSphereWires(position, size.x / 2, 8, 12, RED);
     } else {
         Color color = GRAY;
-        if (type == BowlingLane) color = BROWN;
         if (type == BowlingPin) color = RAYWHITE;
         DrawCubeV(position, size, color);
         DrawCubeWiresV(position, size, DARKBROWN);

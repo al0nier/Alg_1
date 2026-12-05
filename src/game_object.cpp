@@ -9,7 +9,6 @@ Vector3 GameObject::Dimensions(ObjectType kind, float ballDiameter) {
     case CameraSpawn: return { 1, 1, 1 };
     case LargeCube:   return { 10, 1, 10 };
     case PlayerSpawn: return { 1, 2, 1 };
-    case BowlingLane: return { 18, 1, 44 };
     case BowlingPin:  return { 0.7f, 1.8f, 0.7f };
     case BowlingBall: return { ballDiameter, ballDiameter, ballDiameter };
     default:          return {};

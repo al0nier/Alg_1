@@ -53,11 +53,16 @@ Camera3D GameWorld::AimCamera(float angle) const {
     return camera;
 }
 
+static Vector3 ShotDirection(Vector3 cameraPosition, Vector3 ballPosition) {
+    Vector3 direction = Vector3Subtract(ballPosition, cameraPosition);
+    direction.y = 0;
+    return Vector3Normalize(direction);
+}
+
 void GameWorld::DrawAim(Camera3D camera) const {
     if (!CanAim()) return;
-    Vector3 direction = Vector3Subtract(ball->position, camera.position);
-    direction.y = 0;
-    Vector3 end = Vector3Add(ball->position, Vector3Scale(Vector3Normalize(direction), 5));
+    Vector3 direction = ShotDirection(camera.position, ball->position);
+    Vector3 end = Vector3Add(ball->position, Vector3Scale(direction, 5));
     BeginMode3D(camera);
     DrawLine3D(ball->position, end, YELLOW);
     EndMode3D();
@@ -68,8 +73,10 @@ void GameWorld::ThrowBall(Camera3D camera, const GameSettings& settings) {
     ScopeMarker marker("Shot ray", "Physics");
     Ray ray = { camera.position, Vector3Normalize(Vector3Subtract(ball->position, camera.position)) };
     if (physics.Raycast(ray) != ball) return;
+    Vector3 direction = ShotDirection(camera.position, ball->position);
+    if (Vector3LengthSqr(direction) == 0) return;
     ball->inverseMass = 1 / settings.ballMass;
-    ball->AddImpulse(Vector3Scale(ray.direction, settings.shotImpulse));
+    ball->AddImpulse(Vector3Scale(direction, settings.shotImpulse));
     thrown = true;
 }
 
@@ -94,7 +101,6 @@ void GameWorld::PlaceObject(ObjectType type, Vector3 position, float ballDiamete
     case LargeCube:   AddObject(new StaticCube(type, position)); break;
     case PlayerSpawn: AddObject(new Target(position)); break;
     case CameraSpawn: AddObject(new CameraMarker(position)); break;
-    case BowlingLane:
     case BowlingBall:
     case BowlingPin:  AddObject(new PhysicsBody(type, position, ballDiameter)); break;
     default: break;
