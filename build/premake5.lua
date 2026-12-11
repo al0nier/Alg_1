@@ -202,6 +202,7 @@ if (downloadRaylib) then
             '{COPYFILE} "%{wks.location}/config.txt" "%{cfg.targetdir}/config.txt"',
             '{MKDIR} "%{cfg.targetdir}/resources"',
             '{COPYFILE} "%{wks.location}/resources/the_infected_knight.glb" "%{cfg.targetdir}/resources/the_infected_knight.glb"',
+            '{COPYFILE} "%{wks.location}/resources/robot.glb" "%{cfg.targetdir}/resources/robot.glb"',
             '{COPYDIR} "%{wks.location}/resources/the_infected_knight_textures" "%{cfg.targetdir}/resources/the_infected_knight_textures"'
         }
         

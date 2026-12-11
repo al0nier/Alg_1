@@ -6,7 +6,7 @@ log_show_time 5.0
 gravity 9.81
 ball_mass 15
 pin_mass 0.8
-restitution 0.08
+restitution 0.3
 drag 0.11
 shot_impulse 350
 solver_iterations 6

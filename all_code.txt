@@ -1,4 +1,4 @@
-
+﻿
 
 === README.txt ===
 Extracted from the_infected_knight.glb
@@ -160,11 +160,11 @@ max_enemy_speed 15.0
 max_enemies 30
 log_show_time 5.0
 gravity 9.81
-ball_mass 5
-pin_mass 1
+ball_mass 15
+pin_mass 0.8
 restitution 0.3
-drag 0.18
-shot_impulse 90
+drag 0.11
+shot_impulse 350
 solver_iterations 6
 physics_hz 120
 
@@ -182,6 +182,100 @@ Five materials, four textures each. Material order in GLB:
 Raylib direct support: LoadModel() can load the mesh, but this file uses KHR_materials_pbrSpecularGlossiness. The built-in GLTF loader does not assign diffuse images from that workflow automatically. Attach each *_diffuse.jpg to a model material's MATERIAL_MAP_ALBEDO slot manually. In raylib's GLTF loader, the model material array typically has a default material at index 0, with the GLB's five materials at indices 1..5.
 
 Normal / occlusion / specular_glossiness require compatible shaders and/or PBR conversion; simply attaching maps will not enable all visual effects with the default shader.
+
+
+=== animation_scene.cpp ===
+#include "animation_scene.h"
+#include <cmath>
+
+AnimationScene::~AnimationScene() {
+    if (clips) UnloadModelAnimations(clips, clipCount);
+    if (custom.materials) UnloadModel(custom);
+    if (reference.materials) UnloadModel(reference);
+}
+
+void AnimationScene::Open() {
+    const char* path = "resources/robot.glb";
+    if (!custom.materials && FileExists(path)) {
+        custom = LoadModel(path);
+        reference = LoadModel(path);
+        clips = LoadModelAnimations(path, &clipCount);
+        ready = IsModelValid(custom) && IsModelValid(reference) && clips && clipCount > 0 &&
+            custom.skeleton.boneCount > 0 && custom.skeleton.bones && custom.skeleton.bindPose &&
+            custom.boneMatrices && reference.boneMatrices && reference.currentPose;
+        for (int i = 0; ready && i < clipCount; ++i)
+            ready = IsModelAnimationValid(custom, clips[i]) && clips[i].keyframeCount > 0 && clips[i].keyframePoses;
+        for (unsigned int i = 0; ready && i < custom.skeleton.boneCount; ++i)
+            ready = custom.skeleton.bones[i].parent < (int)i;
+
+        for (int i = 0; i < custom.materialCount; ++i) {
+            Color& color = custom.materials[i].maps[MATERIAL_MAP_ALBEDO].color;
+            if (color.r > 2 * color.b && color.r > color.g) color = SKYBLUE;
+        }
+    }
+    if (!ready) return;
+    selected = 0;
+    frame = 0;
+    player.SetClip(custom.skeleton, clips[selected]);
+}
+
+void AnimationScene::Update(float dt, int clipStep) {
+    if (!ready) return;
+    if (clipStep != 0) {
+        selected = (selected + clipStep + clipCount) % clipCount;
+        player.SetClip(custom.skeleton, clips[selected]);
+        frame = 0;
+    }
+    const ModelAnimation& clip = clips[selected];
+    // Р—Р°РІР°РЅС‚Р°Р¶СѓРІР°С‡ glTF С†С–С”С— РІРµСЂСЃС–С— raylib СЃРµРјРїР»СЋС” РєР»С–РїРё Р· С‡Р°СЃС‚РѕС‚РѕСЋ 60 Р“С†.
+    // РџС–СЃР»СЏ РєС–РЅС†СЏ РїРѕС‡РёРЅР°С”РјРѕ СЃРїРѕС‡Р°С‚РєСѓ: РѕСЃС‚Р°РЅРЅСЏ С– РїРµСЂС€Р° РїРѕР·Рё РјРѕР¶СѓС‚СЊ Р±СѓС‚Рё СЂС–Р·РЅРёРјРё.
+    if (clip.keyframeCount > 1)
+        frame = std::fmod(frame + dt * 60.f, (float)(clip.keyframeCount - 1));
+    else frame = 0;
+    player.Apply(custom, frame);
+    UpdateModelAnimation(reference, clip, frame);
+}
+
+void AnimationScene::Draw() const {
+    if (!ready) {
+        DrawText("anim_test: cannot load the model or clips from resources/robot.glb", 20, 340, 20, RED);
+        return;
+    }
+    Camera3D camera = { { 0, 4.7f, 13.5f }, { 0, 2.7f, 0 }, { 0, 1, 0 }, 40, CAMERA_PERSPECTIVE };
+    BeginMode3D(camera);
+    DrawGrid(16, 1);
+    DrawModel(custom, { -2, 0, 0 }, 1, WHITE);
+    DrawModel(reference, { 2, 0, 0 }, 1, WHITE);
+    EndMode3D();
+    DrawRectangle(0, GetScreenHeight() - 68, GetScreenWidth(), 68, Fade(BLACK, 0.65f));
+    DrawText(TextFormat("anim_test  |  %s  |  Left / Right: clip", clips[selected].name),
+        15, GetScreenHeight() - 58, 20, RAYWHITE);
+    DrawText("Left: custom      Right: raylib", 15, GetScreenHeight() - 30, 20, RAYWHITE);
+}
+
+
+=== animation_scene.h ===
+#pragma once
+#include "skeletal_animation.h"
+
+class AnimationScene {
+    Model custom{};
+    Model reference{};
+    ModelAnimation* clips = nullptr;
+    int clipCount = 0;
+    int selected = 0;
+    float frame = 0;
+    bool ready = false;
+    SkeletalAnimation player;
+public:
+    AnimationScene() = default;
+    AnimationScene(const AnimationScene&) = delete;
+    AnimationScene& operator=(const AnimationScene&) = delete;
+    ~AnimationScene();
+    void Open();
+    void Update(float dt, int clipStep);
+    void Draw() const;
+};
 
 
 === bvh.cpp ===
@@ -245,10 +339,10 @@ void Bvh::Refit(const std::vector<PhysicsBody*>& bodies) {
 }
 
 void Bvh::Query(int index, BoundingBox box, std::vector<int>& hits) const {
-    if (nodes.empty())
+    if (nodes.empty()) 
         return;
     const Node& n = nodes[index];
-    if (!CheckCollisionBoxes(box, n.bounds))
+    if (!CheckCollisionBoxes(box, n.bounds)) 
         return;
     if (n.body >= 0) hits.push_back(n.body);
     else {
@@ -259,15 +353,15 @@ void Bvh::Query(int index, BoundingBox box, std::vector<int>& hits) const {
 
 void Bvh::Raycast(int index, Ray ray, const std::vector<PhysicsBody*>& bodies,
     int& nearest, float& distance) const {
-    if (nodes.empty())
+    if (nodes.empty()) 
         return;
     const Node& n = nodes[index];
     RayCollision hit = GetRayCollisionBox(ray, n.bounds);
-    if (!hit.hit)
+    if (!hit.hit) 
         return;
     if (n.body >= 0) {
         PhysicsBody* b = bodies[n.body];
-        if (!b->active)
+        if (!b->active) 
             return;
         if (b->shape == Shape::Sphere)
             hit = GetRayCollisionSphere(ray, b->position, b->size.x / 2);
@@ -350,14 +444,22 @@ bool ConfigLoader::ReadValue(const std::string& name, const std::string& value, 
         stream >> settings.maxEnemies;
     else if (name == "log_show_time") 
         stream >> settings.logShowTime;
-    else if (name == "gravity") stream >> settings.gravity;
-    else if (name == "ball_mass") stream >> settings.ballMass;
-    else if (name == "pin_mass") stream >> settings.pinMass;
-    else if (name == "restitution") stream >> settings.restitution;
-    else if (name == "drag") stream >> settings.drag;
-    else if (name == "shot_impulse") stream >> settings.shotImpulse;
-    else if (name == "solver_iterations") stream >> settings.solverIterations;
-    else if (name == "physics_hz") stream >> settings.physicsHz;
+    else if (name == "gravity") 
+        stream >> settings.gravity;
+    else if (name == "ball_mass") 
+        stream >> settings.ballMass;
+    else if (name == "pin_mass") 
+        stream >> settings.pinMass;
+    else if (name == "restitution") 
+        stream >> settings.restitution;
+    else if (name == "drag") 
+        stream >> settings.drag;
+    else if (name == "shot_impulse") 
+        stream >> settings.shotImpulse;
+    else if (name == "solver_iterations") 
+        stream >> settings.solverIterations;
+    else if (name == "physics_hz") 
+        stream >> settings.physicsHz;
     else return false;
 
     if (stream.fail()) 
@@ -385,7 +487,8 @@ bool ConfigLoader::IsValid(const GameSettings& settings) {
         settings.drag >= 0 && settings.drag <= 10 &&
         settings.shotImpulse > 0 && settings.shotImpulse <= 1000 &&
         settings.solverIterations >= 1 && settings.solverIterations <= 32 &&
-        settings.physicsHz >= 60 && settings.physicsHz <= 480)) return false;
+        settings.physicsHz >= 60 && settings.physicsHz <= 480))
+        return false;
 
     if (settings.minEnemySpeed > settings.maxEnemySpeed)
         return false;
@@ -589,7 +692,6 @@ public:
 #include "raymath.h"
 #include <cmath>
 
-// Р’С–СЃСЊ РЅР°Р№РјРµРЅС€РѕРіРѕ РїСЂРѕРЅРёРєРЅРµРЅРЅСЏ РґРІРѕС… РєРѕСЂРѕР±РѕРє Р°Р±Рѕ С†РµРЅС‚СЂР° СЃС„РµСЂРё РІСЃРµСЂРµРґРёРЅС– РєРѕСЂРѕР±РєРё.
 static void NearestFace(Vector3 delta, Vector3 overlap, Contact& c) {
     if (overlap.x <= overlap.y && overlap.x <= overlap.z) {
         c.normal = { delta.x < 0 ? -1.f : 1.f, 0, 0 };
@@ -609,7 +711,8 @@ static bool SphereBox(const PhysicsBody& sphere, const PhysicsBody& box, Contact
     Vector3 delta = Vector3Subtract(closest, sphere.position);
     float distance = Vector3Length(delta);
     float radius = sphere.size.x / 2;
-    if (distance > radius) return false;
+    if (distance > radius) 
+        return false;
     if (distance > 0) {
         c.normal = Vector3Scale(delta, 1 / distance);
         c.depth = radius - distance;
@@ -651,7 +754,7 @@ bool FindContact(const PhysicsBody& a, const PhysicsBody& b, Contact& c) {
 #include "physics_body.h"
 
 struct Contact {
-    Vector3 normal{}; // Р’С–Рґ РїРµСЂС€РѕРіРѕ С‚С–Р»Р° РґРѕ РґСЂСѓРіРѕРіРѕ.
+    Vector3 normal{};
     float depth = 0;
     float bounceSpeed = 0;
     float impulse = 0;
@@ -1191,7 +1294,7 @@ public:
 #include <algorithm>
 
 GameWorld::GameWorld(bool bowlingScene) : bowling(bowlingScene), ready(true) {
-    if (bowling)
+    if (bowling) 
         return;
     ready = Enemy::LoadResources();
     if (!ready) Logger::Log("Cannot load knight model or textures");
@@ -1500,6 +1603,7 @@ public:
 
 === main.cpp ===
 #include "raylib.h"
+#include "animation_scene.h"
 #include "raymath.h"
 #include "config_loader.h"
 #include "console.h"
@@ -1511,7 +1615,7 @@ public:
 #include "scope_marker.h"
 
 int main() {
-    InitWindow(1280, 800, "Lab 3");
+    InitWindow(1280, 800, "Lab 4");
     SetTargetFPS(240);
 
     GameSettings settings;
@@ -1528,6 +1632,8 @@ int main() {
         const char* mapPath = "level.map";
         PlayerCamera camera;
         Editor editor;
+        AnimationScene animation;
+        bool animTest = false;
         Console console;
         bool inEditor = false;
 
@@ -1558,6 +1664,7 @@ int main() {
                     if (IsKeyPressed(KEY_KP_1)) {
                         editor.StopMouseLook();
                         inEditor = false;
+                        animTest = false;
                         scene = &world;
                         pins = 0;
                         mapPath = "level.map";
@@ -1568,6 +1675,7 @@ int main() {
                         if (MapFile::Load(bowling, path)) {
                             editor.StopMouseLook();
                             inEditor = false;
+                            animTest = false;
                             scene = &bowling;
                             pins = count;
                             mapPath = path;
@@ -1575,6 +1683,14 @@ int main() {
                             laneCamera = bowling.AimCamera(aimAngle);
                         } else Logger::Log(TextFormat("Cannot load %s", path));
                     }
+                    if (IsKeyPressed(KEY_KP_4)) {
+                        editor.StopMouseLook();
+                        inEditor = false;
+                        animTest = true;
+                        animation.Open();
+                    }
+                }
+                if (!animTest && !console.IsOpen()) {
                     if (IsKeyPressed(KEY_F1)) {
                         inEditor = !inEditor;
                         if (inEditor) editor.Open(pins ? laneCamera : camera.GetCamera());
@@ -1602,7 +1718,15 @@ int main() {
                     targetPosition = world.GetTarget()->position;
 
                 if (!inEditor || console.IsOpen()) editor.StopMouseLook();
-                if (inEditor) {
+                if (animTest) {
+                    int clipStep = 0;
+                    if (!console.IsOpen()) {
+                        if (IsKeyPressed(KEY_RIGHT)) clipStep = 1;
+                        if (IsKeyPressed(KEY_LEFT)) clipStep = -1;
+                    }
+                    animation.Update(deltaTime, clipStep);
+                }
+                else if (inEditor) {
                     if (!console.IsOpen()) editor.Update(deltaTime, *scene, pins == 100 ? 3.f : 1.f);
                     activeCamera = editor.GetCamera();
                 }
@@ -1633,23 +1757,26 @@ int main() {
                 BeginDrawing();
                 ClearBackground(DARKBLUE);
 
-                scene->Draw(activeCamera, inEditor);
-                if (inEditor) editor.DrawPreview();
-                else if (pins) bowling.DrawAim(laneCamera);
+                if (animTest) animation.Draw();
+                else {
+                    scene->Draw(activeCamera, inEditor);
+                    if (inEditor) editor.DrawPreview();
+                    else if (pins) bowling.DrawAim(laneCamera);
 
+                    scene->DrawStatistics();
+                    if (inEditor) editor.DrawHelp();
+                    if (!pins && !world.IsReady())
+                        DrawText("Check knight model and textures in resources", 15, 205, 18, RED);
+
+                    if (pins && !inEditor) {
+                        DrawText(TextFormat("Bowling %d | A/D: aim (%.0f deg) | Space: throw | R: reset", pins, aimAngle),
+                            15, GetScreenHeight() - 55, 20, GOLD);
+                    }
+                    DrawText("F1: editor | F2: save | F3: load | F5: config | ~: console",
+                        15, GetScreenHeight() - 30, 18, RAYWHITE);
+                }
                 Logger::Draw();
                 ScopeMarker::DrawMarkers();
-                scene->DrawStatistics();
-                if (inEditor) editor.DrawHelp();
-                if (!pins && !world.IsReady())
-                    DrawText("Check knight model and textures in resources", 15, 205, 18, RED);
-
-                if (pins && !inEditor) {
-                    DrawText(TextFormat("Bowling %d | A/D: aim (%.0f deg) | Space: throw | R: reset", pins, aimAngle),
-                        15, GetScreenHeight() - 55, 20, GOLD);
-                }
-                DrawText("F1: editor | F2: save | F3: load | F5: config | ~: console",
-                    15, GetScreenHeight() - 30, 18, RAYWHITE);
                 console.Draw();
 
                 {
@@ -1834,7 +1961,8 @@ void PhysicsWorld::Add(PhysicsBody* body) {
 
 void PhysicsWorld::Remove(PhysicsBody* body) {
     auto it = std::find(bodies.begin(), bodies.end(), body);
-    if (it == bodies.end()) return;
+    if (it == bodies.end())
+        return;
     bodies.erase(it);
     previousContacts.clear();
     changed = true;
@@ -1891,7 +2019,6 @@ void PhysicsWorld::NarrowPhase() {
         Contact c;
         if (!FindContact(a, b, c)) continue;
         float speed = NormalSpeed(a, b, c.normal);
-        // РњР°Р»С– С€РІРёРґРєРѕСЃС‚С– РЅРµ СЃС‚РІРѕСЂСЋСЋС‚СЊ РІС–РґСЃРєРѕРєСѓ РІ РєРѕРЅС‚Р°РєС‚С– Р· РїС–РґР»РѕРіРѕСЋ.
         if (speed < -0.5f) c.bounceSpeed = -speed * std::min(a.restitution, b.restitution);
         collisions.push_back({ pair, c });
     }
@@ -1941,7 +2068,8 @@ void PhysicsWorld::Step(float dt, const GameSettings& s) {
     {
         ScopeMarker marker("Forces / motion", "Physics");
         for (PhysicsBody* b : bodies) {
-            if (!b->active || b->inverseMass == 0) continue;
+            if (!b->active || b->inverseMass == 0) 
+                continue;
             float mass = 1 / b->inverseMass;
             b->AddForce({ 0, -mass * s.gravity, 0 });
             b->velocity = Vector3Add(b->velocity, Vector3Scale(b->force, dt * b->inverseMass));
@@ -2125,7 +2253,6 @@ int ScopeMarker::depth = 0;
 
 ScopeMarker::ScopeMarker(const std::string& name, const std::string& category) {
     startTime = Timer::NowMilliseconds();
-    // РљС–Р»СЊРєР° С„С–Р·РёС‡РЅРёС… РїС–РґРєСЂРѕРєС–РІ РґР°СЋС‚СЊ РѕРґРёРЅ СЃСѓРјР°СЂРЅРёР№ СЂСЏРґРѕРє.
     for (index = 0; index < markers.size(); ++index) {
         if (markers[index].depth == depth && markers[index].name == name &&
             markers[index].category == category) {
@@ -2202,6 +2329,128 @@ public:
 };
 
 
+=== skeletal_animation.cpp ===
+#include "skeletal_animation.h"
+#include "raymath.h"
+
+static Matrix PoseMatrix(const Transform& pose) {
+    Matrix scale = MatrixScale(pose.scale.x, pose.scale.y, pose.scale.z);
+    Matrix rotation = QuaternionToMatrix(pose.rotation);
+    Matrix move = MatrixTranslate(pose.translation.x, pose.translation.y, pose.translation.z);
+    return MatrixMultiply(MatrixMultiply(scale, rotation), move);
+}
+
+// raylib Р·Р°РІР°РЅС‚Р°Р¶СѓС” РєР»СЋС‡С– glTF Сѓ РїСЂРѕСЃС‚РѕСЂС– РјРѕРґРµР»С–. Р’С–РґРЅРѕРІР»СЋС”РјРѕ Р»РѕРєР°Р»СЊРЅРёР№ РєР»СЋС‡.
+static Transform RelativeToParent(const Transform& child, const Transform& parent) {
+    Quaternion inverse = QuaternionInvert(parent.rotation);
+    Vector3 offset = Vector3Subtract(child.translation, parent.translation);
+    Transform local;
+    local.translation = Vector3Divide(Vector3RotateByQuaternion(offset, inverse), parent.scale);
+    local.rotation = QuaternionNormalize(QuaternionMultiply(inverse, child.rotation));
+    local.scale = Vector3Divide(child.scale, parent.scale);
+    return local;
+}
+
+void SkeletalAnimation::SetClip(const ModelSkeleton& skeleton, const ModelAnimation& clip) {
+    int count = skeleton.boneCount;
+    inverseBind.resize(count);
+    globalPose.resize(count);
+    normalMatrices.resize(count);
+    for (int bone = 0; bone < count; ++bone)
+        inverseBind[bone] = MatrixInvert(PoseMatrix(skeleton.bindPose[bone]));
+
+    localFrames.resize(clip.keyframeCount);
+    for (int frame = 0; frame < clip.keyframeCount; ++frame) {
+        localFrames[frame].resize(count);
+        const Transform* pose = clip.keyframePoses[frame];
+        for (int bone = 0; bone < count; ++bone) {
+            int parent = skeleton.bones[bone].parent;
+            if (parent < 0) localFrames[frame][bone] = pose[bone];
+            else localFrames[frame][bone] = RelativeToParent(pose[bone], pose[parent]);
+        }
+    }
+}
+
+void SkeletalAnimation::Apply(Model& model, float frame) {
+    int first = (int)frame;
+    int next = (first + 1) % localFrames.size();
+    float t = frame - first;
+    for (unsigned int bone = 0; bone < model.skeleton.boneCount; ++bone) {
+        const Transform& a = localFrames[first][bone];
+        const Transform& b = localFrames[next][bone];
+        Transform local;
+        local.translation = Vector3Lerp(a.translation, b.translation, t);
+        local.rotation = QuaternionSlerp(a.rotation, b.rotation, t);
+        local.scale = Vector3Lerp(a.scale, b.scale, t);
+
+        // РџСЂСЏРјР° РєС–РЅРµРјР°С‚РёРєР°: Р±Р°С‚СЊРєС–РІСЃСЊРєР° РєС–СЃС‚РєР° РІР¶Рµ РјР°С” РіР»РѕР±Р°Р»СЊРЅСѓ РјР°С‚СЂРёС†СЋ.
+        int parent = model.skeleton.bones[bone].parent;
+        globalPose[bone] = PoseMatrix(local);
+        if (parent >= 0) globalPose[bone] = MatrixMultiply(globalPose[bone], globalPose[parent]);
+        model.boneMatrices[bone] = MatrixMultiply(inverseBind[bone], globalPose[bone]);
+        normalMatrices[bone] = MatrixTranspose(MatrixInvert(model.boneMatrices[bone]));
+    }
+    UpdateMeshes(model);
+}
+
+void SkeletalAnimation::UpdateMeshes(Model& model) const {
+    for (int m = 0; m < model.meshCount; ++m) {
+        Mesh& mesh = model.meshes[m];
+        if (!mesh.boneWeights || !mesh.boneIndices || !mesh.animVertices) continue;
+        bool hasNormals = mesh.normals && mesh.animNormals;
+        for (int v = 0; v < mesh.vertexCount; ++v) {
+            int i = 3 * v;
+            Vector3 rest = { mesh.vertices[i], mesh.vertices[i+1], mesh.vertices[i+2] };
+            Vector3 restNormal{};
+            if (hasNormals) restNormal = { mesh.normals[i], mesh.normals[i+1], mesh.normals[i+2] };
+            Vector3 position{}, normal{};
+            for (int j = 0; j < 4; ++j) {
+                int slot = 4 * v + j;
+                float weight = mesh.boneWeights[slot];
+                if (weight == 0) continue;
+                int bone = mesh.boneIndices[slot];
+                Vector3 p = Vector3Transform(rest, model.boneMatrices[bone]);
+                position = Vector3Add(position, Vector3Scale(p, weight));
+                if (hasNormals) {
+                    Vector3 n = Vector3Transform(restNormal, normalMatrices[bone]);
+                    normal = Vector3Add(normal, Vector3Scale(n, weight));
+                }
+            }
+            mesh.animVertices[i] = position.x;
+            mesh.animVertices[i+1] = position.y;
+            mesh.animVertices[i+2] = position.z;
+            if (hasNormals) {
+                normal = Vector3Normalize(normal);
+                mesh.animNormals[i] = normal.x;
+                mesh.animNormals[i+1] = normal.y;
+                mesh.animNormals[i+2] = normal.z;
+            }
+        }
+        int bytes = mesh.vertexCount * 3 * sizeof(float);
+        UpdateMeshBuffer(mesh, SHADER_LOC_VERTEX_POSITION, mesh.animVertices, bytes, 0);
+        if (hasNormals) UpdateMeshBuffer(mesh, SHADER_LOC_VERTEX_NORMAL, mesh.animNormals, bytes, 0);
+    }
+}
+
+
+=== skeletal_animation.h ===
+#pragma once
+#include "raylib.h"
+#include <vector>
+
+class SkeletalAnimation {
+    std::vector<std::vector<Transform>> localFrames;
+    std::vector<Matrix> inverseBind;
+    std::vector<Matrix> globalPose;
+    std::vector<Matrix> normalMatrices;
+
+    void UpdateMeshes(Model& model) const;
+public:
+    void SetClip(const ModelSkeleton& skeleton, const ModelAnimation& clip);
+    void Apply(Model& model, float frame);
+};
+
+
 === spatial_grid.cpp ===
 #include "spatial_grid.h"
 #include "raymath.h"
@@ -2227,14 +2476,19 @@ void SpatialGrid::Add(GameObject* object) {
 
 void SpatialGrid::Remove(GameObject* object, Vector3 oldPosition) {
     auto it = cells.find(CellAt(oldPosition));
-    if (it == cells.end()) return;
+
+    if (it == cells.end())
+        return;
+
     GridCell& cell = it->second;
     auto entry = std::find(cell.objects.begin(), cell.objects.end(), object);
-    if (entry == cell.objects.end()) return;
+
+    if (entry == cell.objects.end()) 
+        return;
+
     cell.objects.erase(entry);
     if (object->type == CameraSpawn) --cell.cameraCount;
     if (cell.objects.empty()) cells.erase(it);
-    // РџС–СЃР»СЏ РІРёРґР°Р»РµРЅРЅСЏ РјРµР¶С– РјРѕР¶СѓС‚СЊ Р±СѓС‚Рё С€РёСЂС€РёРјРё, Р°Р»Рµ РІСЃС– РѕР±'С”РєС‚Рё Р·Р°Р»РёС€Р°СЋС‚СЊСЃСЏ РІСЃРµСЂРµРґРёРЅС–.
 }
 
 void SpatialGrid::Move(GameObject* object, Vector3 oldPosition) {
@@ -2259,7 +2513,6 @@ struct GridCell {
     int cameraCount = 0;
 };
 
-// РљРѕР¶РµРЅ РѕР±'С”РєС‚ РЅР°Р»РµР¶РёС‚СЊ РєР»С–С‚РёРЅС†С– Р·Р° С†РµРЅС‚СЂРѕРј. РњРµР¶С– РѕС…РѕРїР»СЋСЋС‚СЊ РѕР±'С”РєС‚Рё С†С–Р»РєРѕРј.
 class SpatialGrid {
     using Key = std::pair<int, int>;
     static Key CellAt(Vector3 position);
@@ -2357,17 +2610,311 @@ LargeCube -5 -0.5 10
 LargeCube 5 -0.5 10
 LargeCube -5 -0.5 20
 LargeCube 5 -0.5 20
-BowlingBall 0 0.5 14 1
-BowlingPin 0 0.899999976 -5.1500001
-BowlingPin -0.574999988 0.899999976 -6.30000019
-BowlingPin 0.574999988 0.899999976 -6.30000019
-BowlingPin -1.14999998 0.899999976 -7.44999981
-BowlingPin 0 0.899999976 -7.44999981
-BowlingPin 1.14999998 0.899999976 -7.44999981
-BowlingPin -1.72500002 0.899999976 -8.60000038
-BowlingPin -0.574999988 0.899999976 -8.60000038
-BowlingPin 0.574999988 0.899999976 -8.60000038
-BowlingPin 1.72500002 0.899999976 -8.60000038
+LargeCube 5 -0.5 -30
+LargeCube -5 -0.5 -30
+SmallCube -9.5 0.5 -0.5
+SmallCube -9.5 0.5 -1.5
+SmallCube -9.5 0.5 -2.5
+SmallCube -9.5 0.5 -3.5
+SmallCube -9.5 0.5 -4.5
+SmallCube -9.5 0.5 -5.5
+SmallCube -9.5 0.5 -6.5
+SmallCube -9.5 0.5 -7.5
+SmallCube -9.5 0.5 -8.5
+SmallCube -9.5 0.5 -9.5
+SmallCube -9.5 0.5 -10.5
+SmallCube -9.5 0.5 -11.5
+SmallCube -9.5 0.5 -12.5
+SmallCube -9.5 0.5 -13.5
+SmallCube -9.5 0.5 -14.5
+SmallCube -9.5 0.5 -15.5
+SmallCube -9.5 0.5 -16.5
+SmallCube -9.5 0.5 -18.5
+SmallCube -9.5 0.5 -17.5
+SmallCube -9.5 0.5 -19.5
+SmallCube -9.5 0.5 -20.5
+SmallCube -9.5 0.5 -21.5
+SmallCube -9.5 0.5 -22.5
+SmallCube -9.5 0.5 -23.5
+SmallCube -9.5 0.5 -24.5
+SmallCube -9.5 0.5 -25.5
+SmallCube -9.5 0.5 -26.5
+SmallCube -9.5 0.5 -27.5
+SmallCube -9.5 0.5 -28.5
+SmallCube -9.5 0.5 -29.5
+SmallCube -9.5 0.5 -30.5
+SmallCube -9.5 0.5 -31.5
+SmallCube -9.5 0.5 -32.5
+SmallCube -9.5 0.5 -33.5
+SmallCube -9.5 0.5 -34.5
+SmallCube -9.5 -1.5 -34.5
+SmallCube -9.5 -2.5 -34.5
+SmallCube 9.5 -1.5 -34.5
+SmallCube 9.5 -2.5 -34.5
+SmallCube 8.5 -1.5 -34.5
+SmallCube 8.5 -2.5 -34.5
+SmallCube 7.5 -1.5 -34.5
+SmallCube 7.5 -2.5 -34.5
+SmallCube 6.5 -1.5 -34.5
+SmallCube 6.5 -2.5 -34.5
+SmallCube 5.5 -1.5 -34.5
+SmallCube 5.5 -2.5 -34.5
+SmallCube 4.5 -1.5 -34.5
+SmallCube 4.5 -2.5 -34.5
+SmallCube 3.5 -1.5 -34.5
+SmallCube 3.5 -2.5 -34.5
+SmallCube 2.5 -1.5 -34.5
+SmallCube 2.5 -2.5 -34.5
+SmallCube 1.5 -1.5 -34.5
+SmallCube 1.5 -2.5 -34.5
+SmallCube 0.5 -1.5 -34.5
+SmallCube 0.5 -2.5 -34.5
+SmallCube -0.5 -1.5 -34.5
+SmallCube -0.5 -2.5 -34.5
+SmallCube -1.5 -1.5 -34.5
+SmallCube -1.5 -2.5 -34.5
+SmallCube -2.5 -1.5 -34.5
+SmallCube -2.5 -2.5 -34.5
+SmallCube -3.5 -1.5 -34.5
+SmallCube -3.5 -2.5 -34.5
+SmallCube -4.5 -1.5 -34.5
+SmallCube -4.5 -2.5 -34.5
+SmallCube -5.5 -1.5 -34.5
+SmallCube -5.5 -2.5 -34.5
+SmallCube -6.5 -2.5 -34.5
+SmallCube -6.5 -1.5 -34.5
+SmallCube -7.5 -1.5 -34.5
+SmallCube -7.5 -2.5 -34.5
+SmallCube -8.5 -2.5 -34.5
+SmallCube -8.5 -1.5 -34.5
+LargeCube -5 -2.5 -40
+LargeCube 5 -2.5 -40
+SmallCube 9.5 0.5 -34.5
+SmallCube 9.5 0.5 -33.5
+SmallCube 9.5 0.5 -31.5
+SmallCube 9.5 0.5 -32.5
+SmallCube 9.5 0.5 -30.5
+SmallCube 9.5 0.5 -29.5
+SmallCube 9.5 0.5 -28.5
+SmallCube 9.5 0.5 -27.5
+SmallCube 9.5 0.5 -25.5
+SmallCube 9.5 0.5 -26.5
+SmallCube 9.5 0.5 -24.5
+SmallCube 9.5 0.5 -23.5
+SmallCube 9.5 0.5 -22.5
+SmallCube 9.5 0.5 -21.5
+SmallCube 9.5 0.5 -20.5
+SmallCube 9.5 0.5 -19.5
+SmallCube 9.5 0.5 -18.5
+SmallCube 9.5 0.5 -17.5
+SmallCube 9.5 0.5 -1.5
+SmallCube 9.5 0.5 -0.5
+SmallCube 9.5 0.5 -2.5
+SmallCube 9.5 0.5 -3.5
+SmallCube 9.5 0.5 -4.5
+SmallCube 9.5 0.5 -5.5
+SmallCube 9.5 0.5 -6.5
+SmallCube 9.5 0.5 -7.5
+SmallCube 9.5 0.5 -8.5
+SmallCube 9.5 0.5 -9.5
+SmallCube 9.5 0.5 -10.5
+SmallCube 9.5 0.5 -11.5
+SmallCube 9.5 0.5 -12.5
+SmallCube 9.5 0.5 -13.5
+SmallCube 9.5 0.5 -14.5
+SmallCube 9.5 0.5 -15.5
+SmallCube 9.5 0.5 -16.5
+SmallCube 9.5 -1.5 -35.5
+SmallCube 9.5 -0.5 -35.5
+SmallCube 9.5 -1.5 -36.5
+SmallCube 9.5 -0.5 -36.5
+SmallCube 9.5 -1.5 -37.5
+SmallCube 9.5 -0.5 -37.5
+SmallCube 9.5 -1.5 -38.5
+SmallCube 9.5 -0.5 -38.5
+SmallCube 9.5 -1.5 -39.5
+SmallCube 9.5 -0.5 -39.5
+SmallCube 9.5 -1.5 -40.5
+SmallCube 9.5 -0.5 -40.5
+SmallCube 9.5 -1.5 -41.5
+SmallCube 9.5 -0.5 -41.5
+SmallCube 9.5 -1.5 -42.5
+SmallCube 9.5 -0.5 -42.5
+SmallCube 9.5 -1.5 -43.5
+SmallCube 9.5 -0.5 -43.5
+SmallCube 9.5 -1.5 -44.5
+SmallCube 9.5 -0.5 -44.5
+SmallCube -9.5 -1.5 -35.5
+SmallCube -9.5 -0.5 -35.5
+SmallCube -9.5 -1.5 -36.5
+SmallCube -9.5 -0.5 -36.5
+SmallCube -9.5 -1.5 -37.5
+SmallCube -9.5 -0.5 -37.5
+SmallCube -9.5 -1.5 -38.5
+SmallCube -9.5 -0.5 -38.5
+SmallCube -9.5 -1.5 -39.5
+SmallCube -9.5 -0.5 -39.5
+SmallCube -9.5 -1.5 -40.5
+SmallCube -9.5 -1.5 -41.5
+SmallCube -9.5 -0.5 -40.5
+SmallCube -9.5 -1.5 -42.5
+SmallCube -9.5 -0.5 -41.5
+SmallCube -9.5 -0.5 -42.5
+SmallCube -9.5 -0.5 -43.5
+SmallCube -9.5 -1.5 -43.5
+SmallCube -9.5 -1.5 -44.5
+SmallCube -9.5 -0.5 -44.5
+SmallCube -8.5 -0.5 -44.5
+SmallCube -7.5 -0.5 -44.5
+SmallCube -6.5 -0.5 -44.5
+SmallCube -5.5 -0.5 -44.5
+SmallCube -4.5 -0.5 -44.5
+SmallCube -3.5 -0.5 -44.5
+SmallCube -2.5 -0.5 -44.5
+SmallCube -1.5 -0.5 -44.5
+SmallCube -0.5 -0.5 -44.5
+SmallCube 0.5 -0.5 -44.5
+SmallCube 1.5 -0.5 -44.5
+SmallCube 2.5 -0.5 -44.5
+SmallCube 3.5 -0.5 -44.5
+SmallCube 4.5 -0.5 -44.5
+SmallCube 5.5 -0.5 -44.5
+SmallCube 6.5 -0.5 -44.5
+SmallCube 7.5 -0.5 -44.5
+SmallCube 8.5 -0.5 -44.5
+SmallCube -9.5 0.5 0.5
+SmallCube -9.5 0.5 1.5
+SmallCube -9.5 0.5 2.5
+SmallCube -9.5 0.5 3.5
+SmallCube -9.5 0.5 4.5
+SmallCube -9.5 0.5 5.5
+SmallCube -9.5 0.5 7.5
+SmallCube -9.5 0.5 6.5
+SmallCube -9.5 0.5 8.5
+SmallCube -9.5 0.5 9.5
+SmallCube -9.5 0.5 10.5
+SmallCube -9.5 0.5 11.5
+SmallCube -9.5 0.5 12.5
+SmallCube -9.5 0.5 13.5
+SmallCube -9.5 0.5 14.5
+SmallCube -9.5 0.5 15.5
+SmallCube -9.5 0.5 16.5
+SmallCube -9.5 0.5 17.5
+SmallCube -9.5 0.5 18.5
+SmallCube -9.5 0.5 19.5
+SmallCube -9.5 0.5 20.5
+SmallCube -9.5 0.5 21.5
+SmallCube -9.5 0.5 22.5
+SmallCube -9.5 0.5 23.5
+SmallCube -9.5 0.5 24.5
+SmallCube 9.5 0.5 0.5
+SmallCube 9.5 0.5 1.5
+SmallCube 9.5 0.5 2.5
+SmallCube 9.5 0.5 3.5
+SmallCube 9.5 0.5 4.5
+SmallCube 9.5 0.5 5.5
+SmallCube 9.5 0.5 6.5
+SmallCube 9.5 0.5 7.5
+SmallCube 9.5 0.5 8.5
+SmallCube 9.5 0.5 9.5
+SmallCube 9.5 0.5 10.5
+SmallCube 9.5 0.5 11.5
+SmallCube 9.5 0.5 12.5
+SmallCube 9.5 0.5 13.5
+SmallCube 9.5 0.5 14.5
+SmallCube 9.5 0.5 15.5
+SmallCube 9.5 0.5 16.5
+SmallCube 9.5 0.5 17.5
+SmallCube 9.5 0.5 18.5
+SmallCube 9.5 0.5 19.5
+SmallCube 9.5 0.5 20.5
+SmallCube 9.5 0.5 21.5
+SmallCube 9.5 0.5 22.5
+SmallCube 9.5 0.5 23.5
+SmallCube 9.5 0.5 24.5
+SmallCube 8.5 0.5 24.5
+SmallCube 7.5 0.5 24.5
+SmallCube 6.5 0.5 24.5
+SmallCube 5.5 0.5 24.5
+SmallCube 4.5 0.5 24.5
+SmallCube 3.5 0.5 24.5
+SmallCube 2.5 0.5 24.5
+SmallCube 1.5 0.5 24.5
+SmallCube 0.5 0.5 24.5
+SmallCube -0.5 0.5 24.5
+SmallCube -1.5 0.5 24.5
+SmallCube -2.5 0.5 24.5
+SmallCube -3.5 0.5 24.5
+SmallCube -4.5 0.5 24.5
+SmallCube -5.5 0.5 24.5
+SmallCube -6.5 0.5 24.5
+SmallCube -7.5 0.5 24.5
+SmallCube -8.5 0.5 24.5
+SmallCube 8.5 -1.5 -44.5
+SmallCube 7.5 -1.5 -44.5
+SmallCube 6.5 -1.5 -44.5
+SmallCube 5.5 -1.5 -44.5
+SmallCube 4.5 -1.5 -44.5
+SmallCube 3.5 -1.5 -44.5
+SmallCube 2.5 -1.5 -44.5
+SmallCube 1.5 -1.5 -44.5
+SmallCube 0.5 -1.5 -44.5
+SmallCube -0.5 -1.5 -44.5
+SmallCube -1.5 -1.5 -44.5
+SmallCube -2.5 -1.5 -44.5
+SmallCube -3.5 -1.5 -44.5
+SmallCube -4.5 -1.5 -44.5
+SmallCube -5.5 -1.5 -44.5
+SmallCube -6.5 -1.5 -44.5
+SmallCube -7.5 -1.5 -44.5
+SmallCube -8.5 -1.5 -44.5
+SmallCube 1.5 0.5 -44.5
+SmallCube 0.5 0.5 -44.5
+SmallCube 0.5 1.5 -44.5
+SmallCube -0.5 1.5 -44.5
+SmallCube -0.5 2.5 -44.5
+SmallCube -0.5 3.5 -44.5
+SmallCube -0.5 4.5 -44.5
+SmallCube 0.5 4.5 -44.5
+SmallCube 0.5 5.5 -44.5
+SmallCube 1.5 5.5 -44.5
+SmallCube 1.5 6.5 -44.5
+SmallCube 2.5 6.5 -44.5
+SmallCube 3.5 6.5 -44.5
+SmallCube 4.5 6.5 -44.5
+SmallCube 4.5 5.5 -44.5
+SmallCube 5.5 5.5 -44.5
+SmallCube 5.5 4.5 -44.5
+SmallCube 6.5 4.5 -44.5
+SmallCube 6.5 3.5 -44.5
+SmallCube 6.5 2.5 -44.5
+SmallCube 6.5 1.5 -44.5
+SmallCube 5.5 1.5 -44.5
+SmallCube 5.5 0.5 -44.5
+SmallCube 4.5 0.5 -44.5
+SmallCube 3.5 0.5 -44.5
+SmallCube 2.5 0.5 -44.5
+SmallCube -3.5 0.5 -44.5
+SmallCube -3.5 1.5 -44.5
+SmallCube -3.5 2.5 -44.5
+SmallCube -3.5 3.5 -44.5
+SmallCube -3.5 4.5 -44.5
+SmallCube -3.5 5.5 -44.5
+SmallCube -3.5 6.5 -44.5
+SmallCube -4.5 6.5 -44.5
+SmallCube -5.5 5.5 -44.5
+SmallCube -6.5 4.5 -44.5
+BowlingBall 0.0411338806 0.5 4.96650887 1
+BowlingPin 0.0273116827 0.900003672 -13.9971828
+BowlingPin -0.848521471 0.900003195 -14.867691
+BowlingPin 0.884432614 0.900002241 -14.9098377
+BowlingPin 1.66220951 0.899999976 -15.8766232
+BowlingPin -0.0821100473 0.900004148 -15.9657803
+BowlingPin -1.51091945 0.899999976 -15.8998766
+BowlingPin 2.27399063 0.899999976 -16.9128323
+BowlingPin 0.795728922 0.899999976 -16.951416
+BowlingPin -0.757759213 0.899999976 -16.9846287
+BowlingPin -2.27061391 0.899999976 -17.0202923
 
 
 === bowling100.map ===
@@ -2381,107 +2928,410 @@ LargeCube -5 -0.5 10
 LargeCube 5 -0.5 10
 LargeCube -5 -0.5 20
 LargeCube 5 -0.5 20
-BowlingBall 0 1.5 14 3
-BowlingPin 0 0.9 -5.15
-BowlingPin -0.575 0.9 -6.3
-BowlingPin 0.575 0.9 -6.3
-BowlingPin -1.15 0.9 -7.45
-BowlingPin 0 0.9 -7.45
-BowlingPin 1.15 0.9 -7.45
-BowlingPin -1.725 0.9 -8.6
-BowlingPin -0.575 0.9 -8.6
-BowlingPin 0.575 0.9 -8.6
-BowlingPin 1.725 0.9 -8.6
-BowlingPin -2.3 0.9 -9.75
-BowlingPin -1.15 0.9 -9.75
-BowlingPin 0 0.9 -9.75
-BowlingPin 1.15 0.9 -9.75
-BowlingPin 2.3 0.9 -9.75
-BowlingPin -2.875 0.9 -10.9
-BowlingPin -1.725 0.9 -10.9
-BowlingPin -0.575 0.9 -10.9
-BowlingPin 0.575 0.9 -10.9
-BowlingPin 1.725 0.9 -10.9
-BowlingPin 2.875 0.9 -10.9
-BowlingPin -3.45 0.9 -12.05
-BowlingPin -2.3 0.9 -12.05
-BowlingPin -1.15 0.9 -12.05
-BowlingPin 0 0.9 -12.05
-BowlingPin 1.15 0.9 -12.05
-BowlingPin 2.3 0.9 -12.05
-BowlingPin 3.45 0.9 -12.05
-BowlingPin -4.025 0.9 -13.2
-BowlingPin -2.875 0.9 -13.2
-BowlingPin -1.725 0.9 -13.2
-BowlingPin -0.575 0.9 -13.2
-BowlingPin 0.575 0.9 -13.2
-BowlingPin 1.725 0.9 -13.2
-BowlingPin 2.875 0.9 -13.2
-BowlingPin 4.025 0.9 -13.2
-BowlingPin -4.6 0.9 -14.35
-BowlingPin -3.45 0.9 -14.35
-BowlingPin -2.3 0.9 -14.35
-BowlingPin -1.15 0.9 -14.35
-BowlingPin 0 0.9 -14.35
-BowlingPin 1.15 0.9 -14.35
-BowlingPin 2.3 0.9 -14.35
-BowlingPin 3.45 0.9 -14.35
-BowlingPin 4.6 0.9 -14.35
-BowlingPin -5.175 0.9 -15.5
-BowlingPin -4.025 0.9 -15.5
-BowlingPin -2.875 0.9 -15.5
-BowlingPin -1.725 0.9 -15.5
-BowlingPin -0.575 0.9 -15.5
-BowlingPin 0.575 0.9 -15.5
-BowlingPin 1.725 0.9 -15.5
-BowlingPin 2.875 0.9 -15.5
-BowlingPin 4.025 0.9 -15.5
-BowlingPin 5.175 0.9 -15.5
-BowlingPin -5.75 0.9 -16.65
-BowlingPin -4.6 0.9 -16.65
-BowlingPin -3.45 0.9 -16.65
-BowlingPin -2.3 0.9 -16.65
-BowlingPin -1.15 0.9 -16.65
-BowlingPin 0 0.9 -16.65
-BowlingPin 1.15 0.9 -16.65
-BowlingPin 2.3 0.9 -16.65
-BowlingPin 3.45 0.9 -16.65
-BowlingPin 4.6 0.9 -16.65
-BowlingPin 5.75 0.9 -16.65
-BowlingPin -6.325 0.9 -17.8
-BowlingPin -5.175 0.9 -17.8
-BowlingPin -4.025 0.9 -17.8
-BowlingPin -2.875 0.9 -17.8
-BowlingPin -1.725 0.9 -17.8
-BowlingPin -0.575 0.9 -17.8
-BowlingPin 0.575 0.9 -17.8
-BowlingPin 1.725 0.9 -17.8
-BowlingPin 2.875 0.9 -17.8
-BowlingPin 4.025 0.9 -17.8
-BowlingPin 5.175 0.9 -17.8
-BowlingPin 6.325 0.9 -17.8
-BowlingPin -6.9 0.9 -18.95
-BowlingPin -5.75 0.9 -18.95
-BowlingPin -4.6 0.9 -18.95
-BowlingPin -3.45 0.9 -18.95
-BowlingPin -2.3 0.9 -18.95
-BowlingPin -1.15 0.9 -18.95
-BowlingPin 0 0.9 -18.95
-BowlingPin 1.15 0.9 -18.95
-BowlingPin 2.3 0.9 -18.95
-BowlingPin 3.45 0.9 -18.95
-BowlingPin 4.6 0.9 -18.95
-BowlingPin 5.75 0.9 -18.95
-BowlingPin 6.9 0.9 -18.95
-BowlingPin -4.6 0.9 -20.1
-BowlingPin -3.45 0.9 -20.1
-BowlingPin -2.3 0.9 -20.1
-BowlingPin -1.15 0.9 -20.1
-BowlingPin 0 0.9 -20.1
-BowlingPin 1.15 0.9 -20.1
-BowlingPin 2.3 0.9 -20.1
-BowlingPin 3.45 0.9 -20.1
-BowlingPin 4.6 0.9 -20.1
+LargeCube 5 -0.5 -30
+LargeCube -5 -0.5 -30
+SmallCube -9.5 0.5 -0.5
+SmallCube -9.5 0.5 -1.5
+SmallCube -9.5 0.5 -2.5
+SmallCube -9.5 0.5 -3.5
+SmallCube -9.5 0.5 -4.5
+SmallCube -9.5 0.5 -5.5
+SmallCube -9.5 0.5 -6.5
+SmallCube -9.5 0.5 -7.5
+SmallCube -9.5 0.5 -8.5
+SmallCube -9.5 0.5 -9.5
+SmallCube -9.5 0.5 -10.5
+SmallCube -9.5 0.5 -11.5
+SmallCube -9.5 0.5 -12.5
+SmallCube -9.5 0.5 -13.5
+SmallCube -9.5 0.5 -14.5
+SmallCube -9.5 0.5 -15.5
+SmallCube -9.5 0.5 -16.5
+SmallCube -9.5 0.5 -18.5
+SmallCube -9.5 0.5 -17.5
+SmallCube -9.5 0.5 -19.5
+SmallCube -9.5 0.5 -20.5
+SmallCube -9.5 0.5 -21.5
+SmallCube -9.5 0.5 -22.5
+SmallCube -9.5 0.5 -23.5
+SmallCube -9.5 0.5 -24.5
+SmallCube -9.5 0.5 -25.5
+SmallCube -9.5 0.5 -26.5
+SmallCube -9.5 0.5 -27.5
+SmallCube -9.5 0.5 -28.5
+SmallCube -9.5 0.5 -29.5
+SmallCube -9.5 0.5 -30.5
+SmallCube -9.5 0.5 -31.5
+SmallCube -9.5 0.5 -32.5
+SmallCube -9.5 0.5 -33.5
+SmallCube -9.5 0.5 -34.5
+SmallCube -9.5 -1.5 -34.5
+SmallCube -9.5 -2.5 -34.5
+SmallCube 9.5 -1.5 -34.5
+SmallCube 9.5 -2.5 -34.5
+SmallCube 8.5 -1.5 -34.5
+SmallCube 8.5 -2.5 -34.5
+SmallCube 7.5 -1.5 -34.5
+SmallCube 7.5 -2.5 -34.5
+SmallCube 6.5 -1.5 -34.5
+SmallCube 6.5 -2.5 -34.5
+SmallCube 5.5 -1.5 -34.5
+SmallCube 5.5 -2.5 -34.5
+SmallCube 4.5 -1.5 -34.5
+SmallCube 4.5 -2.5 -34.5
+SmallCube 3.5 -1.5 -34.5
+SmallCube 3.5 -2.5 -34.5
+SmallCube 2.5 -1.5 -34.5
+SmallCube 2.5 -2.5 -34.5
+SmallCube 1.5 -1.5 -34.5
+SmallCube 1.5 -2.5 -34.5
+SmallCube 0.5 -1.5 -34.5
+SmallCube 0.5 -2.5 -34.5
+SmallCube -0.5 -1.5 -34.5
+SmallCube -0.5 -2.5 -34.5
+SmallCube -1.5 -1.5 -34.5
+SmallCube -1.5 -2.5 -34.5
+SmallCube -2.5 -1.5 -34.5
+SmallCube -2.5 -2.5 -34.5
+SmallCube -3.5 -1.5 -34.5
+SmallCube -3.5 -2.5 -34.5
+SmallCube -4.5 -1.5 -34.5
+SmallCube -4.5 -2.5 -34.5
+SmallCube -5.5 -1.5 -34.5
+SmallCube -5.5 -2.5 -34.5
+SmallCube -6.5 -2.5 -34.5
+SmallCube -6.5 -1.5 -34.5
+SmallCube -7.5 -1.5 -34.5
+SmallCube -7.5 -2.5 -34.5
+SmallCube -8.5 -2.5 -34.5
+SmallCube -8.5 -1.5 -34.5
+LargeCube -5 -2.5 -40
+LargeCube 5 -2.5 -40
+SmallCube 9.5 0.5 -34.5
+SmallCube 9.5 0.5 -33.5
+SmallCube 9.5 0.5 -31.5
+SmallCube 9.5 0.5 -32.5
+SmallCube 9.5 0.5 -30.5
+SmallCube 9.5 0.5 -29.5
+SmallCube 9.5 0.5 -28.5
+SmallCube 9.5 0.5 -27.5
+SmallCube 9.5 0.5 -25.5
+SmallCube 9.5 0.5 -26.5
+SmallCube 9.5 0.5 -24.5
+SmallCube 9.5 0.5 -23.5
+SmallCube 9.5 0.5 -22.5
+SmallCube 9.5 0.5 -21.5
+SmallCube 9.5 0.5 -20.5
+SmallCube 9.5 0.5 -19.5
+SmallCube 9.5 0.5 -18.5
+SmallCube 9.5 0.5 -17.5
+SmallCube 9.5 0.5 -1.5
+SmallCube 9.5 0.5 -0.5
+SmallCube 9.5 0.5 -2.5
+SmallCube 9.5 0.5 -3.5
+SmallCube 9.5 0.5 -4.5
+SmallCube 9.5 0.5 -5.5
+SmallCube 9.5 0.5 -6.5
+SmallCube 9.5 0.5 -7.5
+SmallCube 9.5 0.5 -8.5
+SmallCube 9.5 0.5 -9.5
+SmallCube 9.5 0.5 -10.5
+SmallCube 9.5 0.5 -11.5
+SmallCube 9.5 0.5 -12.5
+SmallCube 9.5 0.5 -13.5
+SmallCube 9.5 0.5 -14.5
+SmallCube 9.5 0.5 -15.5
+SmallCube 9.5 0.5 -16.5
+SmallCube 9.5 -1.5 -35.5
+SmallCube 9.5 -0.5 -35.5
+SmallCube 9.5 -1.5 -36.5
+SmallCube 9.5 -0.5 -36.5
+SmallCube 9.5 -1.5 -37.5
+SmallCube 9.5 -0.5 -37.5
+SmallCube 9.5 -1.5 -38.5
+SmallCube 9.5 -0.5 -38.5
+SmallCube 9.5 -1.5 -39.5
+SmallCube 9.5 -0.5 -39.5
+SmallCube 9.5 -1.5 -40.5
+SmallCube 9.5 -0.5 -40.5
+SmallCube 9.5 -1.5 -41.5
+SmallCube 9.5 -0.5 -41.5
+SmallCube 9.5 -1.5 -42.5
+SmallCube 9.5 -0.5 -42.5
+SmallCube 9.5 -1.5 -43.5
+SmallCube 9.5 -0.5 -43.5
+SmallCube 9.5 -1.5 -44.5
+SmallCube 9.5 -0.5 -44.5
+SmallCube -9.5 -1.5 -35.5
+SmallCube -9.5 -0.5 -35.5
+SmallCube -9.5 -1.5 -36.5
+SmallCube -9.5 -0.5 -36.5
+SmallCube -9.5 -1.5 -37.5
+SmallCube -9.5 -0.5 -37.5
+SmallCube -9.5 -1.5 -38.5
+SmallCube -9.5 -0.5 -38.5
+SmallCube -9.5 -1.5 -39.5
+SmallCube -9.5 -0.5 -39.5
+SmallCube -9.5 -1.5 -40.5
+SmallCube -9.5 -1.5 -41.5
+SmallCube -9.5 -0.5 -40.5
+SmallCube -9.5 -1.5 -42.5
+SmallCube -9.5 -0.5 -41.5
+SmallCube -9.5 -0.5 -42.5
+SmallCube -9.5 -0.5 -43.5
+SmallCube -9.5 -1.5 -43.5
+SmallCube -9.5 -1.5 -44.5
+SmallCube -9.5 -0.5 -44.5
+SmallCube -8.5 -0.5 -44.5
+SmallCube -7.5 -0.5 -44.5
+SmallCube -6.5 -0.5 -44.5
+SmallCube -5.5 -0.5 -44.5
+SmallCube -4.5 -0.5 -44.5
+SmallCube -3.5 -0.5 -44.5
+SmallCube -2.5 -0.5 -44.5
+SmallCube -1.5 -0.5 -44.5
+SmallCube -0.5 -0.5 -44.5
+SmallCube 0.5 -0.5 -44.5
+SmallCube 1.5 -0.5 -44.5
+SmallCube 2.5 -0.5 -44.5
+SmallCube 3.5 -0.5 -44.5
+SmallCube 4.5 -0.5 -44.5
+SmallCube 5.5 -0.5 -44.5
+SmallCube 6.5 -0.5 -44.5
+SmallCube 7.5 -0.5 -44.5
+SmallCube 8.5 -0.5 -44.5
+SmallCube -9.5 0.5 0.5
+SmallCube -9.5 0.5 1.5
+SmallCube -9.5 0.5 2.5
+SmallCube -9.5 0.5 3.5
+SmallCube -9.5 0.5 4.5
+SmallCube -9.5 0.5 5.5
+SmallCube -9.5 0.5 7.5
+SmallCube -9.5 0.5 6.5
+SmallCube -9.5 0.5 8.5
+SmallCube -9.5 0.5 9.5
+SmallCube -9.5 0.5 10.5
+SmallCube -9.5 0.5 11.5
+SmallCube -9.5 0.5 12.5
+SmallCube -9.5 0.5 13.5
+SmallCube -9.5 0.5 14.5
+SmallCube -9.5 0.5 15.5
+SmallCube -9.5 0.5 16.5
+SmallCube -9.5 0.5 17.5
+SmallCube -9.5 0.5 18.5
+SmallCube -9.5 0.5 19.5
+SmallCube -9.5 0.5 20.5
+SmallCube -9.5 0.5 21.5
+SmallCube -9.5 0.5 22.5
+SmallCube -9.5 0.5 23.5
+SmallCube -9.5 0.5 24.5
+SmallCube 9.5 0.5 0.5
+SmallCube 9.5 0.5 1.5
+SmallCube 9.5 0.5 2.5
+SmallCube 9.5 0.5 3.5
+SmallCube 9.5 0.5 4.5
+SmallCube 9.5 0.5 5.5
+SmallCube 9.5 0.5 6.5
+SmallCube 9.5 0.5 7.5
+SmallCube 9.5 0.5 8.5
+SmallCube 9.5 0.5 9.5
+SmallCube 9.5 0.5 10.5
+SmallCube 9.5 0.5 11.5
+SmallCube 9.5 0.5 12.5
+SmallCube 9.5 0.5 13.5
+SmallCube 9.5 0.5 14.5
+SmallCube 9.5 0.5 15.5
+SmallCube 9.5 0.5 16.5
+SmallCube 9.5 0.5 17.5
+SmallCube 9.5 0.5 18.5
+SmallCube 9.5 0.5 19.5
+SmallCube 9.5 0.5 20.5
+SmallCube 9.5 0.5 21.5
+SmallCube 9.5 0.5 22.5
+SmallCube 9.5 0.5 23.5
+SmallCube 9.5 0.5 24.5
+SmallCube 8.5 0.5 24.5
+SmallCube 7.5 0.5 24.5
+SmallCube 6.5 0.5 24.5
+SmallCube 5.5 0.5 24.5
+SmallCube 4.5 0.5 24.5
+SmallCube 3.5 0.5 24.5
+SmallCube 2.5 0.5 24.5
+SmallCube 1.5 0.5 24.5
+SmallCube 0.5 0.5 24.5
+SmallCube -0.5 0.5 24.5
+SmallCube -1.5 0.5 24.5
+SmallCube -2.5 0.5 24.5
+SmallCube -3.5 0.5 24.5
+SmallCube -4.5 0.5 24.5
+SmallCube -5.5 0.5 24.5
+SmallCube -6.5 0.5 24.5
+SmallCube -7.5 0.5 24.5
+SmallCube -8.5 0.5 24.5
+SmallCube 8.5 -1.5 -44.5
+SmallCube 7.5 -1.5 -44.5
+SmallCube 6.5 -1.5 -44.5
+SmallCube 5.5 -1.5 -44.5
+SmallCube 4.5 -1.5 -44.5
+SmallCube 3.5 -1.5 -44.5
+SmallCube 2.5 -1.5 -44.5
+SmallCube 1.5 -1.5 -44.5
+SmallCube 0.5 -1.5 -44.5
+SmallCube -0.5 -1.5 -44.5
+SmallCube -1.5 -1.5 -44.5
+SmallCube -2.5 -1.5 -44.5
+SmallCube -3.5 -1.5 -44.5
+SmallCube -4.5 -1.5 -44.5
+SmallCube -5.5 -1.5 -44.5
+SmallCube -6.5 -1.5 -44.5
+SmallCube -7.5 -1.5 -44.5
+SmallCube -8.5 -1.5 -44.5
+BowlingBall 0 1.50001884 14 3
+BowlingPin 0 0.901902974 -5.1500001
+BowlingPin -0.574999988 0.900000036 -6.30000019
+BowlingPin 0.574999988 0.900000036 -6.30000019
+BowlingPin -1.14999998 0.900000036 -7.44999981
+BowlingPin 0 0.900019884 -7.44999981
+BowlingPin 1.14999998 0.900000036 -7.44999981
+BowlingPin -1.72500002 0.900000036 -8.60000038
+BowlingPin -0.574999988 0.900000036 -8.60000038
+BowlingPin 0.574999988 0.900000036 -8.60000038
+BowlingPin 1.72500002 0.900000036 -8.60000038
+BowlingPin -2.29999995 0.900000036 -9.75
+BowlingPin -1.14999998 0.900000036 -9.75
+BowlingPin 0 0.900019884 -9.75
+BowlingPin 1.14999998 0.900000036 -9.75
+BowlingPin 2.29999995 0.900000036 -9.75
+BowlingPin -2.875 0.900000036 -10.8999996
+BowlingPin -1.72500002 0.900000036 -10.8999996
+BowlingPin -0.574999988 0.900000036 -10.8999996
+BowlingPin 0.574999988 0.900000036 -10.8999996
+BowlingPin 1.72500002 0.900000036 -10.8999996
+BowlingPin 2.875 0.900000036 -10.8999996
+BowlingPin -3.45000005 0.900000036 -12.0500002
+BowlingPin -2.29999995 0.900000036 -12.0500002
+BowlingPin -1.14999998 0.900000036 -12.0500002
+BowlingPin 0 0.900019884 -12.0500002
+BowlingPin 1.14999998 0.900000036 -12.0500002
+BowlingPin 2.29999995 0.900000036 -12.0500002
+BowlingPin 3.45000005 0.900000036 -12.0500002
+BowlingPin -4.0250001 0.900000036 -13.1999998
+BowlingPin -2.875 0.900000036 -13.1999998
+BowlingPin -1.72500002 0.900000036 -13.1999998
+BowlingPin -0.574999988 0.900000036 -13.1999998
+BowlingPin 0.574999988 0.900000036 -13.1999998
+BowlingPin 1.72500002 0.900000036 -13.1999998
+BowlingPin 2.875 0.900000036 -13.1999998
+BowlingPin 4.0250001 0.900000036 -13.1999998
+BowlingPin -4.5999999 0.900000036 -14.3500004
+BowlingPin -3.45000005 0.900000036 -14.3500004
+BowlingPin -2.29999995 0.900000036 -14.3500004
+BowlingPin -1.14999998 0.900000036 -14.3500004
+BowlingPin 0 0.900019884 -14.3500004
+BowlingPin 1.14999998 0.900000036 -14.3500004
+BowlingPin 2.29999995 0.900000036 -14.3500004
+BowlingPin 3.45000005 0.900000036 -14.3500004
+BowlingPin 4.5999999 0.900000036 -14.3500004
+BowlingPin -5.17500019 0.900000036 -15.5
+BowlingPin -4.0250001 0.900000036 -15.5
+BowlingPin -2.875 0.900000036 -15.5
+BowlingPin -1.72500002 0.900000036 -15.5
+BowlingPin -0.574999988 0.900000036 -15.5
+BowlingPin 0.574999988 0.900000036 -15.5
+BowlingPin 1.72500002 0.900000036 -15.5
+BowlingPin 2.875 0.900000036 -15.5
+BowlingPin 4.0250001 0.900000036 -15.5
+BowlingPin 5.17500019 0.900000036 -15.5
+BowlingPin -5.75 0.900000036 -16.6499996
+BowlingPin -4.5999999 0.900000036 -16.6499996
+BowlingPin -3.45000005 0.900000036 -16.6499996
+BowlingPin -2.29999995 0.900000036 -16.6499996
+BowlingPin -1.14999998 0.900000036 -16.6499996
+BowlingPin 0 0.900019884 -16.6499996
+BowlingPin 1.14999998 0.900000036 -16.6499996
+BowlingPin 2.29999995 0.900000036 -16.6499996
+BowlingPin 3.45000005 0.900000036 -16.6499996
+BowlingPin 4.5999999 0.900000036 -16.6499996
+BowlingPin 5.75 0.900000036 -16.6499996
+BowlingPin -6.32499981 0.900000036 -17.7999992
+BowlingPin -5.17500019 0.900000036 -17.7999992
+BowlingPin -4.0250001 0.900000036 -17.7999992
+BowlingPin -2.875 0.900000036 -17.7999992
+BowlingPin -1.72500002 0.900000036 -17.7999992
+BowlingPin -0.574999988 0.900000036 -17.7999992
+BowlingPin 0.574999988 0.900000036 -17.7999992
+BowlingPin 1.72500002 0.900000036 -17.7999992
+BowlingPin 2.875 0.900000036 -17.7999992
+BowlingPin 4.0250001 0.900000036 -17.7999992
+BowlingPin 5.17500019 0.900000036 -17.7999992
+BowlingPin 6.32499981 0.900000036 -17.7999992
+BowlingPin -6.9000001 0.900000036 -18.9500008
+BowlingPin -5.75 0.900000036 -18.9500008
+BowlingPin -4.5999999 0.900000036 -18.9500008
+BowlingPin -3.45000005 0.900000036 -18.9500008
+BowlingPin -2.29999995 0.900000036 -18.9500008
+BowlingPin -1.14999998 0.900000036 -18.9500008
+BowlingPin 0 0.900019884 -18.9500008
+BowlingPin 1.14999998 0.900000036 -18.9500008
+BowlingPin 2.29999995 0.900000036 -18.9500008
+BowlingPin 3.45000005 0.900000036 -18.9500008
+BowlingPin 4.5999999 0.900000036 -18.9500008
+BowlingPin 5.75 0.900000036 -18.9500008
+BowlingPin 6.9000001 0.900000036 -18.9500008
+BowlingPin -4.5999999 0.900000036 -20.1000004
+BowlingPin -3.45000005 0.900000036 -20.1000004
+BowlingPin -2.29999995 0.900000036 -20.1000004
+BowlingPin -1.14999998 0.900000036 -20.1000004
+BowlingPin 0 0.900019884 -20.1000004
+BowlingPin 1.14999998 0.900000036 -20.1000004
+BowlingPin 2.29999995 0.900000036 -20.1000004
+BowlingPin 3.45000005 0.900000036 -20.1000004
+BowlingPin 4.5999999 0.900000036 -20.1000004
+SmallCube 8.5 0.5 -44.5
+SmallCube 7.5 0.5 -44.5
+SmallCube 6.5 0.5 -44.5
+SmallCube 6.5 1.5 -44.5
+SmallCube 5.5 1.5 -44.5
+SmallCube 5.5 2.5 -44.5
+SmallCube 5.5 3.5 -44.5
+SmallCube 5.5 4.5 -44.5
+SmallCube 6.5 4.5 -44.5
+SmallCube 6.5 5.5 -44.5
+SmallCube 7.5 5.5 -44.5
+SmallCube 8.5 5.5 -44.5
+SmallCube 8.5 4.5 -44.5
+SmallCube 9.5 4.5 -44.5
+SmallCube 9.5 3.5 -44.5
+SmallCube 9.5 2.5 -44.5
+SmallCube 9.5 1.5 -44.5
+SmallCube 8.5 1.5 -44.5
+SmallCube 0.5 0.5 -44.5
+SmallCube 1.5 0.5 -44.5
+SmallCube 2.5 0.5 -44.5
+SmallCube 2.5 1.5 -44.5
+SmallCube 3.5 1.5 -44.5
+SmallCube 3.5 2.5 -44.5
+SmallCube 3.5 3.5 -44.5
+SmallCube 3.5 4.5 -44.5
+SmallCube 2.5 4.5 -44.5
+SmallCube 2.5 5.5 -44.5
+SmallCube 1.5 5.5 -44.5
+SmallCube 0.5 5.5 -44.5
+SmallCube 0.5 4.5 -44.5
+SmallCube -0.5 4.5 -44.5
+SmallCube -0.5 3.5 -44.5
+SmallCube -0.5 2.5 -44.5
+SmallCube -0.5 1.5 -44.5
+SmallCube 0.5 1.5 -44.5
+SmallCube -3.5 0.5 -44.5
+SmallCube -3.5 1.5 -44.5
+SmallCube -3.5 2.5 -44.5
+SmallCube -3.5 3.5 -44.5
+SmallCube -3.5 4.5 -44.5
+SmallCube -3.5 5.5 -44.5
+SmallCube -4.5 5.5 -44.5
+SmallCube -5.5 4.5 -44.5
+SmallCube -6.5 3.5 -44.5
 
 
 === config.txt ===
@@ -2491,11 +3341,11 @@ max_enemy_speed 15.0
 max_enemies 30
 log_show_time 5.0
 gravity 9.81
-ball_mass 5
-pin_mass 1
+ball_mass 15
+pin_mass 0.8
 restitution 0.3
-drag 0.18
-shot_impulse 90
+drag 0.11
+shot_impulse 350
 solver_iterations 6
 physics_hz 120
 

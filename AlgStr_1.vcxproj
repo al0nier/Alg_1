@@ -167,6 +167,7 @@ if not exist "$(TargetDir)bowling10.map" copy /B "$(ProjectDir)bowling10.map" "$
 if not exist "$(TargetDir)bowling100.map" copy /B "$(ProjectDir)bowling100.map" "$(TargetDir)bowling100.map"
 if not exist "$(TargetDir)resources" mkdir "$(TargetDir)resources"
 copy /B /Y "$(ProjectDir)resources\the_infected_knight.glb" "$(TargetDir)resources\the_infected_knight.glb"
+copy /B /Y "$(ProjectDir)resources\robot.glb" "$(TargetDir)resources\robot.glb"
 xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDir)resources\the_infected_knight_textures"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
@@ -199,6 +200,7 @@ if not exist "$(TargetDir)bowling10.map" copy /B "$(ProjectDir)bowling10.map" "$
 if not exist "$(TargetDir)bowling100.map" copy /B "$(ProjectDir)bowling100.map" "$(TargetDir)bowling100.map"
 if not exist "$(TargetDir)resources" mkdir "$(TargetDir)resources"
 copy /B /Y "$(ProjectDir)resources\the_infected_knight.glb" "$(TargetDir)resources\the_infected_knight.glb"
+copy /B /Y "$(ProjectDir)resources\robot.glb" "$(TargetDir)resources\robot.glb"
 xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDir)resources\the_infected_knight_textures"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
@@ -231,6 +233,7 @@ if not exist "$(TargetDir)bowling10.map" copy /B "$(ProjectDir)bowling10.map" "$
 if not exist "$(TargetDir)bowling100.map" copy /B "$(ProjectDir)bowling100.map" "$(TargetDir)bowling100.map"
 if not exist "$(TargetDir)resources" mkdir "$(TargetDir)resources"
 copy /B /Y "$(ProjectDir)resources\the_infected_knight.glb" "$(TargetDir)resources\the_infected_knight.glb"
+copy /B /Y "$(ProjectDir)resources\robot.glb" "$(TargetDir)resources\robot.glb"
 xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDir)resources\the_infected_knight_textures"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
@@ -269,6 +272,7 @@ if not exist "$(TargetDir)bowling10.map" copy /B "$(ProjectDir)bowling10.map" "$
 if not exist "$(TargetDir)bowling100.map" copy /B "$(ProjectDir)bowling100.map" "$(TargetDir)bowling100.map"
 if not exist "$(TargetDir)resources" mkdir "$(TargetDir)resources"
 copy /B /Y "$(ProjectDir)resources\the_infected_knight.glb" "$(TargetDir)resources\the_infected_knight.glb"
+copy /B /Y "$(ProjectDir)resources\robot.glb" "$(TargetDir)resources\robot.glb"
 xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDir)resources\the_infected_knight_textures"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
@@ -307,6 +311,7 @@ if not exist "$(TargetDir)bowling10.map" copy /B "$(ProjectDir)bowling10.map" "$
 if not exist "$(TargetDir)bowling100.map" copy /B "$(ProjectDir)bowling100.map" "$(TargetDir)bowling100.map"
 if not exist "$(TargetDir)resources" mkdir "$(TargetDir)resources"
 copy /B /Y "$(ProjectDir)resources\the_infected_knight.glb" "$(TargetDir)resources\the_infected_knight.glb"
+copy /B /Y "$(ProjectDir)resources\robot.glb" "$(TargetDir)resources\robot.glb"
 xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDir)resources\the_infected_knight_textures"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
@@ -345,6 +350,7 @@ if not exist "$(TargetDir)bowling10.map" copy /B "$(ProjectDir)bowling10.map" "$
 if not exist "$(TargetDir)bowling100.map" copy /B "$(ProjectDir)bowling100.map" "$(TargetDir)bowling100.map"
 if not exist "$(TargetDir)resources" mkdir "$(TargetDir)resources"
 copy /B /Y "$(ProjectDir)resources\the_infected_knight.glb" "$(TargetDir)resources\the_infected_knight.glb"
+copy /B /Y "$(ProjectDir)resources\robot.glb" "$(TargetDir)resources\robot.glb"
 xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDir)resources\the_infected_knight_textures"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
@@ -376,6 +382,7 @@ xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDi
   <ItemGroup>
     <None Include="config.txt" />
     <None Include="resources\the_infected_knight.glb" />
+    <None Include="resources\robot.glb" />
     <None Include="src\icon.ico" />
   </ItemGroup>
   <ItemGroup>
@@ -405,12 +412,16 @@ xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDi
     <ClInclude Include="src\physics_world.h" />
     <ClInclude Include="src\spatial_grid.h" />
     <ClInclude Include="src\renderer.h" />
+    <ClInclude Include="src\skeletal_animation.h" />
+    <ClInclude Include="src\animation_scene.h" />
     <ClCompile Include="src\bvh.cpp" />
     <ClCompile Include="src\contact.cpp" />
     <ClCompile Include="src\physics_body.cpp" />
     <ClCompile Include="src\physics_world.cpp" />
     <ClCompile Include="src\spatial_grid.cpp" />
     <ClCompile Include="src\renderer.cpp" />
+    <ClCompile Include="src\skeletal_animation.cpp" />
+    <ClCompile Include="src\animation_scene.cpp" />
     <None Include="level.map" />
     <None Include="bowling10.map" />
     <None Include="bowling100.map" />

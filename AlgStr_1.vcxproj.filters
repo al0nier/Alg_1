@@ -92,6 +92,9 @@
     <None Include="resources\the_infected_knight.glb">
       <Filter>Game Resource Files</Filter>
     </None>
+    <None Include="resources\robot.glb">
+      <Filter>Game Resource Files</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="src\application.rc">
@@ -153,6 +156,12 @@
     <ClInclude Include="src\renderer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="src\skeletal_animation.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation_scene.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClCompile Include="src\bvh.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -169,6 +178,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\renderer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\skeletal_animation.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation_scene.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <None Include="level.map" />

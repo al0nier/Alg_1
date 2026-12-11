@@ -1,4 +1,5 @@
 #include "raylib.h"
+#include "animation_scene.h"
 #include "raymath.h"
 #include "config_loader.h"
 #include "console.h"
@@ -10,7 +11,7 @@
 #include "scope_marker.h"
 
 int main() {
-    InitWindow(1280, 800, "Lab 3");
+    InitWindow(1280, 800, "Lab 4");
     SetTargetFPS(240);
 
     GameSettings settings;
@@ -27,6 +28,8 @@ int main() {
         const char* mapPath = "level.map";
         PlayerCamera camera;
         Editor editor;
+        AnimationScene animation;
+        bool animTest = false;
         Console console;
         bool inEditor = false;
 
@@ -57,6 +60,7 @@ int main() {
                     if (IsKeyPressed(KEY_KP_1)) {
                         editor.StopMouseLook();
                         inEditor = false;
+                        animTest = false;
                         scene = &world;
                         pins = 0;
                         mapPath = "level.map";
@@ -67,6 +71,7 @@ int main() {
                         if (MapFile::Load(bowling, path)) {
                             editor.StopMouseLook();
                             inEditor = false;
+                            animTest = false;
                             scene = &bowling;
                             pins = count;
                             mapPath = path;
@@ -74,6 +79,14 @@ int main() {
                             laneCamera = bowling.AimCamera(aimAngle);
                         } else Logger::Log(TextFormat("Cannot load %s", path));
                     }
+                    if (IsKeyPressed(KEY_KP_4)) {
+                        editor.StopMouseLook();
+                        inEditor = false;
+                        animTest = true;
+                        animation.Open();
+                    }
+                }
+                if (!animTest && !console.IsOpen()) {
                     if (IsKeyPressed(KEY_F1)) {
                         inEditor = !inEditor;
                         if (inEditor) editor.Open(pins ? laneCamera : camera.GetCamera());
@@ -101,7 +114,15 @@ int main() {
                     targetPosition = world.GetTarget()->position;
 
                 if (!inEditor || console.IsOpen()) editor.StopMouseLook();
-                if (inEditor) {
+                if (animTest) {
+                    int clipStep = 0;
+                    if (!console.IsOpen()) {
+                        if (IsKeyPressed(KEY_RIGHT)) clipStep = 1;
+                        if (IsKeyPressed(KEY_LEFT)) clipStep = -1;
+                    }
+                    animation.Update(deltaTime, clipStep);
+                }
+                else if (inEditor) {
                     if (!console.IsOpen()) editor.Update(deltaTime, *scene, pins == 100 ? 3.f : 1.f);
                     activeCamera = editor.GetCamera();
                 }
@@ -132,23 +153,26 @@ int main() {
                 BeginDrawing();
                 ClearBackground(DARKBLUE);
 
-                scene->Draw(activeCamera, inEditor);
-                if (inEditor) editor.DrawPreview();
-                else if (pins) bowling.DrawAim(laneCamera);
+                if (animTest) animation.Draw();
+                else {
+                    scene->Draw(activeCamera, inEditor);
+                    if (inEditor) editor.DrawPreview();
+                    else if (pins) bowling.DrawAim(laneCamera);
 
+                    scene->DrawStatistics();
+                    if (inEditor) editor.DrawHelp();
+                    if (!pins && !world.IsReady())
+                        DrawText("Check knight model and textures in resources", 15, 205, 18, RED);
+
+                    if (pins && !inEditor) {
+                        DrawText(TextFormat("Bowling %d | A/D: aim (%.0f deg) | Space: throw | R: reset", pins, aimAngle),
+                            15, GetScreenHeight() - 55, 20, GOLD);
+                    }
+                    DrawText("F1: editor | F2: save | F3: load | F5: config | ~: console",
+                        15, GetScreenHeight() - 30, 18, RAYWHITE);
+                }
                 Logger::Draw();
                 ScopeMarker::DrawMarkers();
-                scene->DrawStatistics();
-                if (inEditor) editor.DrawHelp();
-                if (!pins && !world.IsReady())
-                    DrawText("Check knight model and textures in resources", 15, 205, 18, RED);
-
-                if (pins && !inEditor) {
-                    DrawText(TextFormat("Bowling %d | A/D: aim (%.0f deg) | Space: throw | R: reset", pins, aimAngle),
-                        15, GetScreenHeight() - 55, 20, GOLD);
-                }
-                DrawText("F1: editor | F2: save | F3: load | F5: config | ~: console",
-                    15, GetScreenHeight() - 30, 18, RAYWHITE);
                 console.Draw();
 
                 {
