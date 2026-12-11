@@ -8,8 +8,8 @@
 #include "scope_marker.h"
 #include <algorithm>
 
-GameWorld::GameWorld(bool bowlingScene) : bowling(bowlingScene), ready(true) {
-    if (bowling) 
+GameWorld::GameWorld(bool simulateEnemies) : simulateEnemies(simulateEnemies), ready(true) {
+    if (!simulateEnemies)
         return;
     ready = Enemy::LoadResources();
     if (!ready) Logger::Log("Cannot load knight model or textures");
@@ -18,7 +18,7 @@ GameWorld::GameWorld(bool bowlingScene) : bowling(bowlingScene), ready(true) {
 
 GameWorld::~GameWorld() {
     Clear();
-    if (!bowling) Enemy::UnloadResources();
+    if (simulateEnemies) Enemy::UnloadResources();
 }
 
 bool GameWorld::IsReady() const {
@@ -90,6 +90,7 @@ void GameWorld::Clear() {
     }
     objects.clear();
     dynamicObjects.clear();
+    emitters.clear();
     target = nullptr;
     cameraMarker = nullptr;
     enemySystem.Reset();
@@ -103,6 +104,8 @@ void GameWorld::PlaceObject(ObjectType type, Vector3 position, float ballDiamete
     case CameraSpawn: AddObject(new CameraMarker(position)); break;
     case BowlingBall:
     case BowlingPin:  AddObject(new PhysicsBody(type, position, ballDiameter)); break;
+    case Fountain:
+    case SparkWire:   AddObject(new ParticleEmitter(type, position)); break;
     default: break;
     }
 }
@@ -118,6 +121,8 @@ void GameWorld::AddObject(GameObject* object) {
     }
     objects.push_back(object);
     grid.Add(object);
+    if (auto* emitter = dynamic_cast<ParticleEmitter*>(object))
+        emitters.push_back(emitter);
     PhysicsBody* body = dynamic_cast<PhysicsBody*>(object);
     if (body) {
         if (body->type == BowlingBall) {
@@ -136,6 +141,8 @@ void GameWorld::AddObject(GameObject* object) {
 
 void GameWorld::RemoveObject(GameObject* object) {
     grid.Remove(object, object->position);
+    auto emitter = std::find(emitters.begin(), emitters.end(), object);
+    if (emitter != emitters.end()) emitters.erase(emitter);
     PhysicsBody* body = dynamic_cast<PhysicsBody*>(object);
     if (body) physics.Remove(body);
     if (object == ball) ball = nullptr;
@@ -166,7 +173,10 @@ void GameWorld::Update(float deltaTime, const GameSettings& settings) {
             grid.Move(object, oldPosition);
     }
 
-    if (bowling) return;
+    for (ParticleEmitter* emitter : emitters) {
+        if (emitter->active) emitter->Update(deltaTime, settings.gravity, settings.drag);
+    }
+    if (!simulateEnemies) return;
     while (GetEnemyCount() > settings.maxEnemies) {
         RemoveObject(dynamicObjects.back());
     }
@@ -191,7 +201,7 @@ void GameWorld::Update(float deltaTime, const GameSettings& settings) {
 }
 
 void GameWorld::Draw(Camera3D camera, bool inEditor) {
-    renderer.Draw(grid, camera, inEditor);
+    renderer.Draw(grid, emitters, camera, inEditor);
 }
 
 void GameWorld::DrawStatistics() const {

@@ -11,7 +11,7 @@
 #include "scope_marker.h"
 
 int main() {
-    InitWindow(1280, 800, "Lab 4");
+    InitWindow(1280, 800, "Lab 5");
     SetTargetFPS(240);
 
     GameSettings settings;
@@ -20,13 +20,16 @@ int main() {
     }
     {
         GameWorld world;
-        GameWorld bowling(true);
+        GameWorld bowling(false);
+        GameWorld particles(false);
         int pins = 0;
         Camera3D laneCamera{};
         float aimAngle = 0;
         GameWorld* scene = &world;
         const char* mapPath = "level.map";
         PlayerCamera camera;
+        PlayerCamera particleCamera;
+        PlayerCamera* view = &camera;
         Editor editor;
         AnimationScene animation;
         bool animTest = false;
@@ -62,6 +65,7 @@ int main() {
                         inEditor = false;
                         animTest = false;
                         scene = &world;
+                        view = &camera;
                         pins = 0;
                         mapPath = "level.map";
                     }
@@ -85,13 +89,26 @@ int main() {
                         animTest = true;
                         animation.Open();
                     }
+                    if (IsKeyPressed(KEY_KP_5)) {
+                        if (MapFile::Load(particles, "particles.map")) {
+                            editor.StopMouseLook();
+                            inEditor = false;
+                            animTest = false;
+                            pins = 0;
+                            mapPath = "particles.map";
+                            scene = &particles;
+                            view = &particleCamera;
+                            const GameObject* marker = scene->GetCameraMarker();
+                            view->SetPosition(marker ? marker->position : Vector3{ 0, 6, 15 });
+                        } else Logger::Log("Cannot load particles.map");
+                    }
                 }
                 if (!animTest && !console.IsOpen()) {
                     if (IsKeyPressed(KEY_F1)) {
                         inEditor = !inEditor;
-                        if (inEditor) editor.Open(pins ? laneCamera : camera.GetCamera());
-                        else if (!pins && world.GetCameraMarker() != nullptr)
-                            camera.SetPosition(world.GetCameraMarker()->position);
+                        if (inEditor) editor.Open(pins ? laneCamera : view->GetCamera());
+                        else if (!pins && scene->GetCameraMarker() != nullptr)
+                            view->SetPosition(scene->GetCameraMarker()->position);
                     }
                     if (IsKeyPressed(KEY_F2)) {
                         if (MapFile::Save(*scene, mapPath)) Logger::Log(TextFormat("Saved %s", mapPath));
@@ -102,16 +119,12 @@ int main() {
                             Logger::Log(TextFormat("Loaded %s", mapPath));
                             aimAngle = 0;
                             if (pins) laneCamera = bowling.AimCamera(aimAngle);
-                            else if (world.GetCameraMarker() != nullptr)
-                                camera.SetPosition(world.GetCameraMarker()->position);
+                            else if (scene->GetCameraMarker() != nullptr)
+                                view->SetPosition(scene->GetCameraMarker()->position);
                         }
                         else Logger::Log(TextFormat("Cannot load %s", mapPath));
                     }
                 }
-
-                Vector3 targetPosition = { 0.0f, 0.0f, 0.0f };
-                if (world.GetTarget() != nullptr)
-                    targetPosition = world.GetTarget()->position;
 
                 if (!inEditor || console.IsOpen()) editor.StopMouseLook();
                 if (animTest) {
@@ -141,10 +154,13 @@ int main() {
                     activeCamera = laneCamera;
                 }
                 else {
-                    camera.Update(deltaTime, targetPosition, !console.IsOpen());
-                    activeCamera = camera.GetCamera();
-                    if (!console.IsOpen() && IsKeyPressed(KEY_SPACE)) world.ThrowBall(activeCamera, settings);
-                    world.Update(deltaTime, settings);
+                    Vector3 targetPosition{};
+                    if (scene == &particles) targetPosition.y = 2;
+                    if (scene->GetTarget()) targetPosition = scene->GetTarget()->position;
+                    view->Update(deltaTime, targetPosition, !console.IsOpen());
+                    activeCamera = view->GetCamera();
+                    if (!console.IsOpen() && IsKeyPressed(KEY_SPACE)) scene->ThrowBall(activeCamera, settings);
+                    scene->Update(deltaTime, settings);
                 }
             }
 
@@ -161,7 +177,7 @@ int main() {
 
                     scene->DrawStatistics();
                     if (inEditor) editor.DrawHelp();
-                    if (!pins && !world.IsReady())
+                    if (scene == &world && !world.IsReady())
                         DrawText("Check knight model and textures in resources", 15, 205, 18, RED);
 
                     if (pins && !inEditor) {

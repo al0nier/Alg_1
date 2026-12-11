@@ -95,6 +95,12 @@
     <None Include="resources\robot.glb">
       <Filter>Game Resource Files</Filter>
     </None>
+    <None Include="resources\Spark.png">
+      <Filter>Game Resource Files</Filter>
+    </None>
+    <None Include="resources\Water_drop.png">
+      <Filter>Game Resource Files</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="src\application.rc">
@@ -162,6 +168,9 @@
     <ClInclude Include="src\animation_scene.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="src\particle_emitter.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClCompile Include="src\bvh.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -186,9 +195,13 @@
     <ClCompile Include="src\animation_scene.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\particle_emitter.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <None Include="level.map" />
     <None Include="bowling10.map" />
     <None Include="bowling100.map" />
+    <None Include="particles.map" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="resources\the_infected_knight_textures\README.txt" />

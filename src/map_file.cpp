@@ -10,7 +10,7 @@ bool MapFile::Save(const GameWorld& world, const char* path) {
     if (!file.is_open()) return false;
     file << std::setprecision(9);
     const char* names[] = { "", "SmallCube", "LargeCube", "PlayerSpawn", "CameraSpawn", "",
-        "BowlingBall", "BowlingPin" };
+        "BowlingBall", "BowlingPin", "Fountain", "SparkWire" };
 
     for (GameObject* object : world.GetObjects()) {
         if (object->type == EnemyObject) continue;
@@ -55,6 +55,8 @@ bool MapFile::Load(GameWorld& world, const char* path) {
         else if (name == "CameraSpawn") 
             record.type = CameraSpawn;
         else if (name == "BowlingPin") record.type = BowlingPin;
+        else if (name == "Fountain") record.type = Fountain;
+        else if (name == "SparkWire") record.type = SparkWire;
         else if (name == "BowlingBall") {
             record.type = BowlingBall;
             if (hasBall || !(stream >> record.diameter) ||

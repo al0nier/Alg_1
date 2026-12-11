@@ -197,21 +197,23 @@ if (downloadRaylib) then
         }
         
         files {"../src/**.c", "../src/**.cpp", "../src/**.h", "../src/**.hpp"}
-        files {"../config.txt", "../level.map", "../bowling10.map", "../bowling100.map"}
+        files {"../config.txt", "../level.map", "../bowling10.map", "../bowling100.map", "../particles.map"}
         postbuildcommands {
             '{COPYFILE} "%{wks.location}/config.txt" "%{cfg.targetdir}/config.txt"',
             '{MKDIR} "%{cfg.targetdir}/resources"',
             '{COPYFILE} "%{wks.location}/resources/the_infected_knight.glb" "%{cfg.targetdir}/resources/the_infected_knight.glb"',
             '{COPYFILE} "%{wks.location}/resources/robot.glb" "%{cfg.targetdir}/resources/robot.glb"',
+            '{COPYFILE} "%{wks.location}/resources/Spark.png" "%{cfg.targetdir}/resources/Spark.png"',
+            '{COPYFILE} "%{wks.location}/resources/Water_drop.png" "%{cfg.targetdir}/resources/Water_drop.png"',
             '{COPYDIR} "%{wks.location}/resources/the_infected_knight_textures" "%{cfg.targetdir}/resources/the_infected_knight_textures"'
         }
         
         filter "system:windows"
-            for _, map in ipairs({"bowling10.map", "bowling100.map"}) do
+            for _, map in ipairs({"bowling10.map", "bowling100.map", "particles.map"}) do
                 postbuildcommands { 'if not exist "%{cfg.targetdir}/' .. map .. '" copy /B "%{wks.location}/' .. map .. '" "%{cfg.targetdir}/' .. map .. '"' }
             end
         filter "system:not windows"
-            postbuildcommands { 'cp -n "%{wks.location}"/bowling*.map "%{cfg.targetdir}/"' }
+            postbuildcommands { 'cp -n "%{wks.location}"/bowling*.map "%{wks.location}/particles.map" "%{cfg.targetdir}/"' }
         filter {"system:windows", "action:vs*"}
             files {"../src/*.rc", "../src/*.ico"}
             files {"../resources/**"}

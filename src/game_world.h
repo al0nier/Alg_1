@@ -3,6 +3,7 @@
 #include "enemy_system.h"
 #include "renderer.h"
 #include "physics_world.h"
+#include "particle_emitter.h"
 #include <list>
 #include <vector>
 
@@ -10,19 +11,20 @@ class GameWorld {
 private:
     std::vector<GameObject*> objects;
     std::list<DynamicObject*> dynamicObjects;
+    std::vector<ParticleEmitter*> emitters;
     GameObject* target = nullptr;
     GameObject* cameraMarker = nullptr;
     EnemySystem enemySystem;
     Renderer renderer;
     SpatialGrid grid;
     PhysicsWorld physics;
-    bool bowling;
+    bool simulateEnemies;
     PhysicsBody* ball = nullptr;
     bool thrown = false;
     bool ready;
 
 public:
-    explicit GameWorld(bool bowlingScene = false);
+    explicit GameWorld(bool simulateEnemies = true);
     Camera3D AimCamera(float angle) const;
     void DrawAim(Camera3D camera) const;
     bool CanAim() const;

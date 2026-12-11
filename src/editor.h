@@ -12,7 +12,7 @@ private:
         ObjectType type;
         const char* label;
     };
-    static const Tool tools[6];
+    static const Tool tools[];
     int selected = 0;
     Vector3 previewPosition{};
     Vector3 previewSize{ 1.0f, 1.0f, 1.0f };

@@ -2,11 +2,13 @@
 #include "raymath.h"
 #include <cmath>
 #include <cfloat>
+#include <iterator>
 
-const Editor::Tool Editor::tools[6] = {
+const Editor::Tool Editor::tools[] = {
     { SmallCube, "Cube" }, { LargeCube, "Slab" },
     { PlayerSpawn, "Player spawn" }, { CameraSpawn, "Camera spawn" },
-    { BowlingPin, "Pin" }, { BowlingBall, "Ball" }
+    { BowlingPin, "Pin" }, { BowlingBall, "Ball" },
+    { Fountain, "Fountain" }, { SparkWire, "Spark wire" }
 };
 
 void Editor::Open(Camera3D sceneCamera) {
@@ -36,7 +38,11 @@ GameObject* Editor::PickObject(Ray ray, const GameWorld& world, RayCollision& co
     collision.hit = false;
     for (GameObject* object : world.GetObjects()) {
         if (!object->active) continue;
-        RayCollision hit = GetRayCollisionBox(ray, object->GetBounds());
+        BoundingBox bounds = object->GetBounds();
+        // Opening the editor at the camera marker puts the ray inside that marker.
+        if (object->type == CameraSpawn && CheckCollisionBoxes(bounds, { ray.position, ray.position }))
+            continue;
+        RayCollision hit = GetRayCollisionBox(ray, bounds);
         if (object->type == BowlingBall)
             hit = GetRayCollisionSphere(ray, object->position, object->size.x / 2);
         if (hit.hit && hit.distance >= 0 && hit.distance < collision.distance) {
@@ -73,7 +79,8 @@ bool Editor::FindPosition(Ray ray, const GameWorld& world, Vector3& position) co
         std::fabs(collision.normal.z) * previewSize.z / 2;
     position = Vector3Add(collision.point, Vector3Scale(collision.normal, offset));
 
-    if (selectedType == BowlingBall || selectedType == BowlingPin) return true;
+    if (selectedType == BowlingBall || selectedType == BowlingPin ||
+        selectedType == Fountain || selectedType == SparkWire) return true;
     if (selectedType == LargeCube) {
         position.x = std::round(position.x);
         position.z = std::round(position.z);
@@ -123,9 +130,8 @@ void Editor::Update(float deltaTime, GameWorld& world, float ballDiameter) {
     camera.position = Vector3Add(camera.position, movement);
     camera.target = Vector3Add(camera.position, forward);
 
-    const int keys[] = { KEY_ONE, KEY_TWO, KEY_THREE, KEY_FOUR, KEY_FIVE, KEY_SIX };
-    for (int i = 0; i < 6; ++i) {
-        if (IsKeyPressed(keys[i])) selected = i;
+    for (int i = 0; i < (int)std::size(tools); ++i) {
+        if (IsKeyPressed(KEY_ONE + i)) selected = i;
     }
     ObjectType selectedType = tools[selected].type;
     previewSize = GameObject::Dimensions(selectedType, ballDiameter);
@@ -166,9 +172,8 @@ void Editor::DrawPreview() const {
 }
 
 void Editor::DrawHelp() const {
-    DrawText(TextFormat("EDITOR | %s | Paused | 1: %s | 2: %s | 3: %s | 4: %s | 5: %s | 6: %s",
-        tools[selected].label, tools[0].label, tools[1].label, tools[2].label, tools[3].label,
-        tools[4].label, tools[5].label),
+    DrawText(TextFormat("EDITOR | %s | Paused | 1 Cube  2 Slab  3 Player  4 Camera  5 Pin  6 Ball  7 Fountain  8 Spark wire",
+        tools[selected].label),
         15, GetScreenHeight() - 105, 18, YELLOW);
     if (tools[selected].type == CameraSpawn) {
         DrawText(TextFormat("Wheel: camera placement distance %.0f | Position: %.0f %.0f %.0f",

@@ -165,9 +165,12 @@
       <Command>copy /B /Y "$(SolutionDir)\config.txt" "bin\Debug\config.txt"
 if not exist "$(TargetDir)bowling10.map" copy /B "$(ProjectDir)bowling10.map" "$(TargetDir)bowling10.map"
 if not exist "$(TargetDir)bowling100.map" copy /B "$(ProjectDir)bowling100.map" "$(TargetDir)bowling100.map"
+if not exist "$(TargetDir)particles.map" copy /B "$(ProjectDir)particles.map" "$(TargetDir)particles.map"
 if not exist "$(TargetDir)resources" mkdir "$(TargetDir)resources"
 copy /B /Y "$(ProjectDir)resources\the_infected_knight.glb" "$(TargetDir)resources\the_infected_knight.glb"
 copy /B /Y "$(ProjectDir)resources\robot.glb" "$(TargetDir)resources\robot.glb"
+copy /B /Y "$(ProjectDir)resources\Spark.png" "$(TargetDir)resources\Spark.png"
+copy /B /Y "$(ProjectDir)resources\Water_drop.png" "$(TargetDir)resources\Water_drop.png"
 xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDir)resources\the_infected_knight_textures"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
@@ -198,9 +201,12 @@ xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDi
       <Command>copy /B /Y "$(SolutionDir)\config.txt" "bin\Debug\config.txt"
 if not exist "$(TargetDir)bowling10.map" copy /B "$(ProjectDir)bowling10.map" "$(TargetDir)bowling10.map"
 if not exist "$(TargetDir)bowling100.map" copy /B "$(ProjectDir)bowling100.map" "$(TargetDir)bowling100.map"
+if not exist "$(TargetDir)particles.map" copy /B "$(ProjectDir)particles.map" "$(TargetDir)particles.map"
 if not exist "$(TargetDir)resources" mkdir "$(TargetDir)resources"
 copy /B /Y "$(ProjectDir)resources\the_infected_knight.glb" "$(TargetDir)resources\the_infected_knight.glb"
 copy /B /Y "$(ProjectDir)resources\robot.glb" "$(TargetDir)resources\robot.glb"
+copy /B /Y "$(ProjectDir)resources\Spark.png" "$(TargetDir)resources\Spark.png"
+copy /B /Y "$(ProjectDir)resources\Water_drop.png" "$(TargetDir)resources\Water_drop.png"
 xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDir)resources\the_infected_knight_textures"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
@@ -231,9 +237,12 @@ xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDi
       <Command>copy /B /Y "$(SolutionDir)\config.txt" "bin\Debug\config.txt"
 if not exist "$(TargetDir)bowling10.map" copy /B "$(ProjectDir)bowling10.map" "$(TargetDir)bowling10.map"
 if not exist "$(TargetDir)bowling100.map" copy /B "$(ProjectDir)bowling100.map" "$(TargetDir)bowling100.map"
+if not exist "$(TargetDir)particles.map" copy /B "$(ProjectDir)particles.map" "$(TargetDir)particles.map"
 if not exist "$(TargetDir)resources" mkdir "$(TargetDir)resources"
 copy /B /Y "$(ProjectDir)resources\the_infected_knight.glb" "$(TargetDir)resources\the_infected_knight.glb"
 copy /B /Y "$(ProjectDir)resources\robot.glb" "$(TargetDir)resources\robot.glb"
+copy /B /Y "$(ProjectDir)resources\Spark.png" "$(TargetDir)resources\Spark.png"
+copy /B /Y "$(ProjectDir)resources\Water_drop.png" "$(TargetDir)resources\Water_drop.png"
 xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDir)resources\the_infected_knight_textures"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
@@ -270,9 +279,12 @@ xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDi
       <Command>copy /B /Y "$(SolutionDir)\config.txt" "bin\Release\config.txt"
 if not exist "$(TargetDir)bowling10.map" copy /B "$(ProjectDir)bowling10.map" "$(TargetDir)bowling10.map"
 if not exist "$(TargetDir)bowling100.map" copy /B "$(ProjectDir)bowling100.map" "$(TargetDir)bowling100.map"
+if not exist "$(TargetDir)particles.map" copy /B "$(ProjectDir)particles.map" "$(TargetDir)particles.map"
 if not exist "$(TargetDir)resources" mkdir "$(TargetDir)resources"
 copy /B /Y "$(ProjectDir)resources\the_infected_knight.glb" "$(TargetDir)resources\the_infected_knight.glb"
 copy /B /Y "$(ProjectDir)resources\robot.glb" "$(TargetDir)resources\robot.glb"
+copy /B /Y "$(ProjectDir)resources\Spark.png" "$(TargetDir)resources\Spark.png"
+copy /B /Y "$(ProjectDir)resources\Water_drop.png" "$(TargetDir)resources\Water_drop.png"
 xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDir)resources\the_infected_knight_textures"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
@@ -309,9 +321,12 @@ xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDi
       <Command>copy /B /Y "$(SolutionDir)\config.txt" "bin\Release\config.txt"
 if not exist "$(TargetDir)bowling10.map" copy /B "$(ProjectDir)bowling10.map" "$(TargetDir)bowling10.map"
 if not exist "$(TargetDir)bowling100.map" copy /B "$(ProjectDir)bowling100.map" "$(TargetDir)bowling100.map"
+if not exist "$(TargetDir)particles.map" copy /B "$(ProjectDir)particles.map" "$(TargetDir)particles.map"
 if not exist "$(TargetDir)resources" mkdir "$(TargetDir)resources"
 copy /B /Y "$(ProjectDir)resources\the_infected_knight.glb" "$(TargetDir)resources\the_infected_knight.glb"
 copy /B /Y "$(ProjectDir)resources\robot.glb" "$(TargetDir)resources\robot.glb"
+copy /B /Y "$(ProjectDir)resources\Spark.png" "$(TargetDir)resources\Spark.png"
+copy /B /Y "$(ProjectDir)resources\Water_drop.png" "$(TargetDir)resources\Water_drop.png"
 xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDir)resources\the_infected_knight_textures"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
@@ -348,9 +363,12 @@ xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDi
       <Command>copy /B /Y "$(SolutionDir)\config.txt" "bin\Release\config.txt"
 if not exist "$(TargetDir)bowling10.map" copy /B "$(ProjectDir)bowling10.map" "$(TargetDir)bowling10.map"
 if not exist "$(TargetDir)bowling100.map" copy /B "$(ProjectDir)bowling100.map" "$(TargetDir)bowling100.map"
+if not exist "$(TargetDir)particles.map" copy /B "$(ProjectDir)particles.map" "$(TargetDir)particles.map"
 if not exist "$(TargetDir)resources" mkdir "$(TargetDir)resources"
 copy /B /Y "$(ProjectDir)resources\the_infected_knight.glb" "$(TargetDir)resources\the_infected_knight.glb"
 copy /B /Y "$(ProjectDir)resources\robot.glb" "$(TargetDir)resources\robot.glb"
+copy /B /Y "$(ProjectDir)resources\Spark.png" "$(TargetDir)resources\Spark.png"
+copy /B /Y "$(ProjectDir)resources\Water_drop.png" "$(TargetDir)resources\Water_drop.png"
 xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDir)resources\the_infected_knight_textures"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
@@ -383,6 +401,8 @@ xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDi
     <None Include="config.txt" />
     <None Include="resources\the_infected_knight.glb" />
     <None Include="resources\robot.glb" />
+    <None Include="resources\Spark.png" />
+    <None Include="resources\Water_drop.png" />
     <None Include="src\icon.ico" />
   </ItemGroup>
   <ItemGroup>
@@ -414,6 +434,7 @@ xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDi
     <ClInclude Include="src\renderer.h" />
     <ClInclude Include="src\skeletal_animation.h" />
     <ClInclude Include="src\animation_scene.h" />
+    <ClInclude Include="src\particle_emitter.h" />
     <ClCompile Include="src\bvh.cpp" />
     <ClCompile Include="src\contact.cpp" />
     <ClCompile Include="src\physics_body.cpp" />
@@ -422,9 +443,11 @@ xcopy /E /I /Y "$(ProjectDir)resources\the_infected_knight_textures" "$(TargetDi
     <ClCompile Include="src\renderer.cpp" />
     <ClCompile Include="src\skeletal_animation.cpp" />
     <ClCompile Include="src\animation_scene.cpp" />
+    <ClCompile Include="src\particle_emitter.cpp" />
     <None Include="level.map" />
     <None Include="bowling10.map" />
     <None Include="bowling100.map" />
+    <None Include="particles.map" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="..\..\..\Downloads\the_infected_knight_textures\README.txt" />

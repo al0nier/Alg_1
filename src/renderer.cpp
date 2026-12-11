@@ -1,6 +1,8 @@
 #include "renderer.h"
+#include "rlgl.h"
 
-void Renderer::Draw(const SpatialGrid& grid, Camera3D camera, bool inEditor) {
+void Renderer::Draw(const SpatialGrid& grid, const std::vector<ParticleEmitter*>& emitters,
+    Camera3D camera, bool inEditor) {
     visibleCount = 0;
     culledCount = 0;
     frustum.Update(camera);
@@ -20,6 +22,15 @@ void Renderer::Draw(const SpatialGrid& grid, Camera3D camera, bool inEditor) {
                 ++visibleCount;
             } else ++culledCount;
         }
+    }
+    if (!emitters.empty()) {
+        rlDrawRenderBatchActive();
+        rlDisableDepthMask();
+        for (const ParticleEmitter* emitter : emitters) {
+            if (emitter->active) emitter->DrawParticles(camera);
+        }
+        rlDrawRenderBatchActive();
+        rlEnableDepthMask();
     }
     EndMode3D();
 }

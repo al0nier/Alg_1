@@ -7,7 +7,7 @@ enum ObjectType {
     PlayerSpawn = 3,
     CameraSpawn = 4,
     EnemyObject = 5,
-    BowlingBall, BowlingPin
+    BowlingBall, BowlingPin, Fountain, SparkWire
 };
 
 class GameObject {
